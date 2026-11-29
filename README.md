@@ -31,9 +31,10 @@ Sem `MELHOR_ENVIO_TOKEN`, o frete usa valores de teste (fora de produção).
 
 ## Antes de ir ao ar
 
-- Peso e medidas reais de cada kit: variável `SHIPPING_PACKAGES` (ou `src/lib/package.ts`).
-- Estoque: `insert into pa_inventory (sku, available) values ('caderno-001', N);` no Supabase. Sem essa linha, não há controle de estoque.
-- Fonte oficial Penseiazul: colocar o arquivo em `public/fonts` e trocar `--font-sans` em `src/app/globals.css`.
+- Peso e medidas reais da caixa de cada kit: cadastrar em `/admin` (até lá valem as medidas provisórias de `src/lib/package.ts`).
+- Estoque: editável em `/admin` (começou com 250 cadernos).
+- Fonte: títulos e preços usam Fredoka (arredondada, próxima da Penseiazul Typeface). Quando existir o arquivo da fonte oficial, trocar `--font-display` em `src/app/globals.css`.
+- Logos em PNG (fundo transparente e fundo azul) ficam na pasta `brand/`.
 - Cadastrar as variáveis do `.env.example` na Vercel.
 - No Mercado Pago, cadastrar o webhook `https://SEU-DOMINIO/api/webhooks/mercadopago` (evento Pagamentos) e copiar a assinatura secreta para `MP_WEBHOOK_SECRET`.
 - No Melhor Envio, gerar o token com permissões de cotação, carrinho, compra, geração e impressão de etiquetas, e manter saldo na carteira.

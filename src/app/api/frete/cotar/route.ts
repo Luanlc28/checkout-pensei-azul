@@ -14,7 +14,7 @@ export async function POST(req: Request) {
 
   const kitId = parseKit(parsed.data.kit);
   try {
-    const options = await quoteShipping(parsed.data.cep, packageForKit(kitId), getKit(kitId).totalCents);
+    const options = await quoteShipping(parsed.data.cep, await packageForKit(kitId), getKit(kitId).totalCents);
     return NextResponse.json({ options });
   } catch (e) {
     console.error("Erro ao cotar frete", e);

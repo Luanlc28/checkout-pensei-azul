@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Este kit esgotou. Escolha outro kit." }, { status: 409 });
     }
 
-    const pkg = packageForKit(kit.id);
+    const pkg = await packageForKit(kit.id);
     const options = await quoteShipping(address.cep, pkg, kit.totalCents);
     const shipping = options.find((o) => o.serviceId === serviceId);
     if (!shipping) return NextResponse.json({ error: "Opção de frete indisponível. Calcule de novo." }, { status: 409 });

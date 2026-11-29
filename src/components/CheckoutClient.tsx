@@ -53,7 +53,7 @@ function validate(f: Form, cep: string): Partial<Record<keyof Form | "cep", stri
 }
 
 const panel = "mb-[18px] rounded-[15px] border border-white/12 bg-panel p-[17px] md:p-6";
-const h2 = "mb-[19px] text-base font-extrabold";
+const h2 = "font-display mb-[19px] text-[17px] font-semibold";
 
 export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock: number | null }) {
   const router = useRouter();
@@ -209,7 +209,10 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
           {submitting ? "CRIANDO PEDIDO…" : <>CONTINUAR PARA PAGAMENTO <span aria-hidden>↗</span></>}
         </button>
       )}
-      <p className="my-3.5 text-center text-[11px] text-[#a0abc5]">Checkout seguro • Dados protegidos</p>
+      <p className="my-3.5 flex items-center justify-center gap-2 text-[11px] text-[#a0abc5]">
+        <Image src="/img/logo-pa.png" alt="" width={983} height={625} sizes="20px" className="h-auto w-5 opacity-80" />
+        Checkout seguro • Dados protegidos
+      </p>
     </div>
   );
 
@@ -221,10 +224,13 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
             ← VOLTAR PARA A PÁGINA DO CADERNO
           </Link>
           <div className="mb-3 text-[10px] tracking-[3px] text-[#bdc8f5]">PENSEIAZUL / CHECKOUT</div>
-          <h1 className="my-[7px] text-[25px] font-bold tracking-[-0.5px] md:text-[30px]">Seu caderno azul está quase chegando.</h1>
+          <h1 className="font-display my-[7px] text-[26px] font-semibold md:text-[32px]">Seu caderno azul está quase chegando.</h1>
           <p className="my-[7px] text-[13px] text-[#929bb5]">Revise seu kit e finalize os dados da compra.</p>
         </div>
-        <div className="hidden text-[11px] font-bold tracking-[5px] text-[#8b93ae] md:block">EDIÇÃO 001</div>
+        <div className="hidden flex-col items-end gap-3 md:flex">
+          <Image src="/img/logo-pa.png" alt="" width={983} height={625} sizes="56px" className="h-auto w-14" />
+          <span className="text-[11px] font-bold tracking-[5px] text-[#8b93ae]">EDIÇÃO 001</span>
+        </div>
       </div>
 
       <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.13fr)_minmax(330px,.87fr)] lg:items-start lg:gap-[30px]">
@@ -321,7 +327,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
                           <span className="block text-[13px] font-bold">{o.company} {o.name}</span>
                           {o.days != null && <span className="mt-1 block text-[11px] text-[#aab2c6]">Até {o.days} {o.days === 1 ? "dia útil" : "dias úteis"}</span>}
                         </span>
-                        <strong className="text-sm">{formatBRL(o.priceCents)}</strong>
+                        <strong className="font-display text-base font-semibold">{formatBRL(o.priceCents)}</strong>
                       </button>
                     );
                   })}
@@ -383,7 +389,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
               <div className="my-[13px] flex justify-between gap-3"><dt>Frete</dt><dd className="font-bold text-white">{shipping ? formatBRL(shipping.priceCents) : "A calcular"}</dd></div>
               <div className="mt-[19px] flex items-baseline justify-between gap-3 border-t border-line pt-5 text-base font-extrabold text-white">
                 <dt>{shipping ? "Total" : "Total, sem frete"}</dt>
-                <dd className="text-[26px]">{formatBRL(total)}</dd>
+                <dd className="font-display text-[28px] font-semibold">{formatBRL(total)}</dd>
               </div>
             </dl>
             {cta("hidden lg:block")}

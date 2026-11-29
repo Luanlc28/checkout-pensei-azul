@@ -15,7 +15,7 @@ export function SiteHeader() {
       <nav className="sticky top-0 z-40 border-b border-transparent bg-navy/85 backdrop-blur-md">
         <div className="mx-auto flex h-[74px] max-w-[1180px] items-center justify-between px-[17px] md:h-[85px] md:px-[26px]">
           <Link href="/" aria-label="PenseiAzul, página inicial">
-            <Image src="/img/logo.png" alt="penseiazul" width={180} height={45} priority className="h-auto w-[149px] md:w-[180px]" />
+            <Image src="/img/logo-penseiazul.png" alt="penseiazul" width={2094} height={557} priority sizes="180px" className="h-auto w-[149px] md:w-[180px]" />
           </Link>
           <Link
             href={`/checkout?kit=${kit.id}`}

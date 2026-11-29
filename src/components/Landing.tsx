@@ -27,7 +27,7 @@ export function Landing({ stock }: { stock: number | null }) {
 
         <div className="w-full">
           <div className="text-[11px] font-bold tracking-[5px] text-[#8b93ae]">PENSEIAZUL · EDIÇÃO LIMITADA 001</div>
-          <h1 className="mb-1.5 mt-3.5 text-[32px] font-extrabold leading-[1.01] tracking-[2px] md:mb-3.5 md:mt-5 md:text-[clamp(37px,4.2vw,65px)]">
+          <h1 className="font-display mb-1.5 mt-3.5 text-[34px] font-semibold leading-[1.01] tracking-[1px] md:mb-3.5 md:mt-5 md:text-[clamp(37px,4.2vw,65px)]">
             CADERNO
             <br />
             <span className="text-accent">PENSEIAZUL.</span>
@@ -59,7 +59,7 @@ export function Landing({ stock }: { stock: number | null }) {
         titleComponent={
           <>
             <p className="text-[11px] font-bold tracking-[5px] text-[#8b93ae]">O CADERNO DE VERDADE</p>
-            <h2 className="mt-3 text-[28px] font-extrabold leading-[1.05] tracking-[1px] md:text-[56px]">
+            <h2 className="font-display mt-3 text-[30px] font-semibold leading-[1.05] md:text-[60px]">
               SEUS PENSAMENTOS
               <br />
               <span className="text-accent">MERECEM PAPEL.</span>

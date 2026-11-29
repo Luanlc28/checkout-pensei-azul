@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 import { createLabelForOrder } from "@/lib/labels";
 import { formatBRL } from "@/lib/format";
+import { AdminSettings } from "@/components/AdminSettings";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Pensei Azul", robots: { index: false } };
@@ -34,7 +35,9 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-[1280px] px-4 py-10">
-      <h1 className="mb-6 text-2xl font-bold">Pedidos · PenseiAzul</h1>
+      <h1 className="font-display mb-6 text-2xl font-semibold">Painel · PenseiAzul</h1>
+      <AdminSettings />
+      <h2 className="font-display mb-4 text-lg font-semibold">Pedidos</h2>
       <div className="overflow-x-auto rounded-[15px] border border-white/12 bg-panel">
         <table className="w-full text-left text-sm">
           <thead className="bg-card text-[#aab2c6]">
@@ -56,7 +59,7 @@ export default async function AdminPage() {
                   {o.customer_name}
                   <span className="block text-[#8a91ad]">{o.address.city}/{o.address.state}</span>
                 </td>
-                <td className="p-3">{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</td>
+                <td className="p-3">{o.kit ? `Kit ${o.kit}: ` : ""}{o.items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</td>
                 <td className="p-3 whitespace-nowrap">{formatBRL(o.total_cents)}</td>
                 <td className="p-3">{statusLabel[o.status]}{o.payment_method ? ` (${o.payment_method})` : ""}{o.stock_issue && <span className="mt-1 block text-xs text-[#ff9aa7]">Sem estoque: verificar/estornar</span>}</td>
                 <td className="p-3">
