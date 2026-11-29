@@ -16,11 +16,14 @@ type Props = {
 };
 
 // Posição de cada caderno no leque: 0 = frente, 1 = esquerda, 2 = direita.
-const SPREAD = [
-  "translate(0, 0) rotate(0deg)",
-  "translate(-17%, -3%) rotate(-8deg)",
-  "translate(17%, -5%) rotate(8deg)",
+// Visível e escondido usam SEMPRE a mesma lista de funções (translate, rotate, scale):
+// o Safari calcula errado a animação quando as listas são diferentes e o caderno "para" fora do lugar.
+const SPREAD: [number, number, number][] = [
+  [0, 0, 0],
+  [-17, -3, -8],
+  [17, -5, 8],
 ];
+const place = (x: number, y: number, r: number, s: number) => `translate3d(${x}%, ${y}%, 0) rotate(${r}deg) scale(${s})`;
 
 /** Pilha de cadernos: mostra quantos cadernos tem no kit, entrando em leque quando aumenta. */
 export function NotebookStack({ count, src, alt, width, height, sizes, priority, blend, className = "", imgClassName = "" }: Props) {
@@ -33,7 +36,7 @@ export function NotebookStack({ count, src, alt, width, height, sizes, priority,
             key={i}
             className="notebook-layer absolute inset-0 flex items-center justify-center"
             style={{
-              transform: visible ? SPREAD[i] : "translate(0, 0) rotate(0deg) scale(0.94)",
+              transform: visible ? place(...SPREAD[i], 1) : place(0, 0, 0, 0.94),
               opacity: visible ? 1 : 0,
               zIndex: 3 - i,
               filter: i > 0 ? "brightness(0.78)" : undefined,

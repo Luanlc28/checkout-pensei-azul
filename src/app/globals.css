@@ -102,6 +102,9 @@ body {
 /* Cadernos entrando no leque quando o kit aumenta. */
 .notebook-layer {
   transition: transform 520ms var(--ease-out), opacity 300ms ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* Revelação da foto real ao rolar (uma vez). */
@@ -212,7 +215,7 @@ html[data-vip="seen"] .vip-intro {
   }
 }
 
-/* Página de dentro: papel pautado com margem. */
+/* Página de dentro: folha pontilhada no azul da marca, com sombra da lombada. */
 .vip-page {
   position: absolute;
   inset: 0;
@@ -221,13 +224,23 @@ html[data-vip="seen"] .vip-intro {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 18px 14px 18px 22%;
+  padding: 20px 18px 20px 26px;
   text-align: left;
   background:
-    linear-gradient(90deg, rgba(11, 27, 114, 0.18) 0, transparent 7%),
-    linear-gradient(90deg, transparent 17%, rgba(230, 90, 110, 0.35) 17%, rgba(230, 90, 110, 0.35) calc(17% + 1px), transparent calc(17% + 1px)),
-    repeating-linear-gradient(180deg, transparent 0, transparent 25px, rgba(7, 56, 250, 0.14) 25px, rgba(7, 56, 250, 0.14) 26px),
-    #f7f4ec;
+    linear-gradient(90deg, rgba(11, 27, 114, 0.22) 0, rgba(11, 27, 114, 0.06) 5%, transparent 10%),
+    radial-gradient(circle, rgba(7, 56, 250, 0.2) 1px, transparent 1.6px) 6px 6px / 18px 18px,
+    linear-gradient(180deg, #fbfbf7 0, #f3f4f8 100%);
+}
+.vip-page::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  width: 30px;
+  height: 19px;
+  background: url("/img/logo-pa.png") center / contain no-repeat;
+  filter: brightness(0) saturate(100%) invert(14%) sepia(93%) saturate(4500%) hue-rotate(232deg) brightness(95%);
+  opacity: 0.35;
 }
 .vip-page-eyebrow {
   font-size: 8px;
@@ -251,7 +264,7 @@ html[data-vip="seen"] .vip-intro {
 .vip-writing > span {
   display: block;
   width: fit-content;
-  line-height: 26px; /* acompanha as pautas */
+  line-height: 26px;
   clip-path: inset(-30% 100% -30% -5%);
 }
 .vip-w-title {
