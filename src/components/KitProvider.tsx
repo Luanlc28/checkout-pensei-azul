@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { getKit, type Kit, type KitId } from "@/lib/kits";
+import { captureUtm } from "@/lib/utm";
 
 type KitContextValue = { kit: Kit; setKit: (id: KitId) => void };
 const KitContext = createContext<KitContextValue | null>(null);
@@ -22,6 +23,7 @@ export function KitProvider({ initialKit, children }: { initialKit: KitId; child
 
   // Sem ?kit na URL, retoma o último kit escolhido.
   useEffect(() => {
+    captureUtm();
     if (new URLSearchParams(window.location.search).has("kit")) return;
     try {
       const saved = Number(localStorage.getItem(STORAGE_KEY));

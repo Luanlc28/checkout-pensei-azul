@@ -3,6 +3,7 @@ import { z } from "zod";
 import { paymentClient, orderStatusFromPayment } from "@/lib/mercadoPago";
 import { createLabelForOrder } from "@/lib/labels";
 import { takeStockForOrder } from "@/lib/stock";
+import { syncOrderToCrm } from "@/lib/crm";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 
 const bodySchema = z.object({
@@ -97,12 +98,13 @@ export async function POST(req: Request) {
       .eq("id", order.id);
 
     // Cartão aprovado na hora: já gera a etiqueta (o webhook também tenta; a função não duplica).
-    if (status === "paid") {
-      after(async () => {
+    after(async () => {
+      await syncOrderToCrm(order.id);
+      if (status === "paid") {
         await takeStockForOrder(order);
         await createLabelForOrder(order.id);
-      });
-    }
+      }
+    });
 
     return NextResponse.json({ paymentId: payment.id, status: payment.status, statusDetail: payment.status_detail });
   } catch (e) {

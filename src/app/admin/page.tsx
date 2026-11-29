@@ -3,6 +3,7 @@ import { db, ORDERS, type Order } from "@/lib/supabase";
 import { createLabelForOrder } from "@/lib/labels";
 import { formatBRL } from "@/lib/format";
 import { AdminSettings } from "@/components/AdminSettings";
+import { crmEnabled, syncOrderToCrm } from "@/lib/crm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Pedidos | Pensei Azul", robots: { index: false } };
@@ -11,6 +12,13 @@ async function retryLabel(formData: FormData) {
   "use server";
   const id = String(formData.get("orderId") ?? "");
   if (id) await createLabelForOrder(id);
+  revalidatePath("/admin");
+}
+
+async function resendToCrm(formData: FormData) {
+  "use server";
+  const id = String(formData.get("orderId") ?? "");
+  if (id) await syncOrderToCrm(id);
   revalidatePath("/admin");
 }
 
@@ -49,6 +57,7 @@ export default async function AdminPage() {
               <th className="p-3">Status</th>
               <th className="p-3">Envio</th>
               <th className="p-3">Etiqueta</th>
+              {crmEnabled() && <th className="p-3">CRM</th>}
             </tr>
           </thead>
           <tbody>
@@ -79,10 +88,25 @@ export default async function AdminPage() {
                     </form>
                   )}
                 </td>
+                {crmEnabled() && (
+                  <td className="p-3">
+                    {o.crm_error ? (
+                      <form action={resendToCrm}>
+                        <input type="hidden" name="orderId" value={o.id} />
+                        <span className="mb-1 block max-w-[180px] text-xs text-[#ff9aa7]">Falhou</span>
+                        <button className="pressable rounded bg-electric px-3 py-1 text-white">Reenviar</button>
+                      </form>
+                    ) : o.crm_synced_status ? (
+                      <span className="text-xs text-[#8a91ad]">Enviado ({o.crm_synced_status})</span>
+                    ) : (
+                      <span className="text-xs text-[#8a91ad]">—</span>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
             {orders!.length === 0 && (
-              <tr><td colSpan={7} className="p-6 text-center text-[#8a91ad]">Nenhum pedido ainda.</td></tr>
+              <tr><td colSpan={8} className="p-6 text-center text-[#8a91ad]">Nenhum pedido ainda.</td></tr>
             )}
           </tbody>
         </table>

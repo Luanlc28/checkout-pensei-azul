@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { syncOrderToCrm } from "@/lib/crm";
 import { getKit, parseKit, PRODUCT_NAME, SKU } from "@/lib/kits";
 import { packageForKit } from "@/lib/package";
 import { createOrderSchema } from "@/lib/schemas";
@@ -47,11 +48,16 @@ export async function POST(req: Request) {
         shipping_service_name: `${shipping.company} ${shipping.name}`.trim(),
         shipping_days: shipping.days,
         package: pkg,
+        utm_source: parsed.data.utm?.source || null,
+        utm_medium: parsed.data.utm?.medium || null,
+        utm_campaign: parsed.data.utm?.campaign || null,
+        utm_content: parsed.data.utm?.content || null,
       })
       .select("id")
       .single();
     if (error) throw error;
 
+    after(() => syncOrderToCrm(data.id));
     return NextResponse.json({ orderId: data.id, totalCents });
   } catch (e) {
     console.error("Erro ao criar pedido", e);

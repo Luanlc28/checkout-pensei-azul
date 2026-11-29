@@ -9,6 +9,15 @@ Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 79,79 · 2 cadernos +
 - **Etiqueta:** quando o pagamento é aprovado, o webhook compra a etiqueta com o saldo do Melhor Envio e ela aparece pronta para imprimir em `/admin`.
 - **Pedidos e estoque:** Supabase, tabelas `pa_orders` e `pa_inventory` (`supabase/migrations/`).
 
+## CRM PenseiAzul (Lovable)
+
+Com `CRM_SYNC_URL` e `CRM_SYNC_SECRET` configurados, cada pedido é enviado ao CRM (rota `/api/public/checkout-sync`, assinada com HMAC):
+- o pedido aparece no Analytics do CRM (pendente → pago/cancelado/estornado);
+- quando é pago: o lead com o mesmo WhatsApp vira "Comprou", entra uma receita em "Vendas de produtos" e o estoque de cadernos baixa no CRM;
+- o estoque mostrado na loja vem do CRM. Se o CRM estiver fora do ar, a loja continua vendendo e o `/admin` mostra "Reenviar".
+
+A origem do cliente (`utm_*` da URL) é guardada no navegador e vai junto com o pedido.
+
 ## Fluxo
 
 1. Cliente escolhe o kit (`/`) e vai para `/checkout?kit=N` (kit salvo na URL e no navegador).

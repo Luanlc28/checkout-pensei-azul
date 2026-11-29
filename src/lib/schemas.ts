@@ -3,7 +3,10 @@ import { isValidCpf, onlyDigits } from "@/lib/format";
 
 export const cepSchema = z.string().transform(onlyDigits).pipe(z.string().length(8, "CEP inválido"));
 
+const utm = z.string().trim().max(100).optional();
+
 export const createOrderSchema = z.object({
+  utm: z.object({ source: utm, medium: utm, campaign: utm, content: utm }).optional(),
   kit: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   serviceId: z.number().int().positive(),
   customer: z.object({

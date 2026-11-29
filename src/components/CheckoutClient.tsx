@@ -10,6 +10,7 @@ import { useToast } from "@/components/Toast";
 import { flyToCart } from "@/lib/flyToCart";
 import { formatBRL, isValidCpf, onlyDigits } from "@/lib/format";
 import { KITS, notebooksLabel, pensLabel, type KitId } from "@/lib/kits";
+import { readUtm } from "@/lib/utm";
 
 const PaymentStep = dynamic(() => import("@/components/PaymentStep"), {
   ssr: false,
@@ -157,6 +158,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
         body: JSON.stringify({
           kit: kit.id,
           serviceId: shipping.serviceId,
+          utm: readUtm(),
           customer: { name: form.name, email: form.email, cpf: form.cpf, phone: form.phone },
           address: {
             cep,

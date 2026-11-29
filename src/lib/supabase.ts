@@ -56,6 +56,14 @@ export type Order = {
   kit: number | null;
   stock_taken: boolean;
   stock_issue: boolean;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  utm_content: string | null;
+  crm_synced_status: string | null;
+  crm_synced_at: string | null;
+  crm_error: string | null;
+  paid_at: string | null;
 };
 
 export const ORDERS = "pa_orders";

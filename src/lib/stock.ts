@@ -1,9 +1,19 @@
 import "server-only";
 import { SKU } from "@/lib/kits";
 import { db, ORDERS, type Order } from "@/lib/supabase";
+import { crmAvailableNotebooks, crmEnabled } from "@/lib/crm";
 
 /** Cadernos disponíveis. null = estoque não cadastrado (sem controle). */
 export async function availableNotebooks(): Promise<number | null> {
+  if (crmEnabled()) {
+    try {
+      return await crmAvailableNotebooks();
+    } catch (e) {
+      // CRM fora do ar não trava a venda; a baixa no pagamento marca stock_issue se faltar.
+      console.error("Erro ao ler estoque do CRM", e);
+      return null;
+    }
+  }
   try {
     const { data, error } = await db().from("pa_inventory").select("available").eq("sku", SKU).maybeSingle();
     if (error) throw error;
@@ -16,6 +26,8 @@ export async function availableNotebooks(): Promise<number | null> {
 
 /** Baixa o estoque uma única vez por pedido pago. Se faltar estoque, marca stock_issue para tratar manualmente. */
 export async function takeStockForOrder(order: Order): Promise<void> {
+  // Com o CRM ligado, quem baixa o estoque é o CRM ao receber o pedido pago.
+  if (crmEnabled()) return;
   const { data: claimed } = await db()
     .from(ORDERS)
     .update({ stock_taken: true })

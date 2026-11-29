@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { KITS, SKU, notebooksLabel, type KitId } from "@/lib/kits";
 import { PROVISIONAL_PACKAGES, savedPackages, type Package } from "@/lib/package";
 import { db } from "@/lib/supabase";
+import { crmAvailableNotebooks, crmEnabled } from "@/lib/crm";
 
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(",", "."));
 
@@ -39,6 +40,7 @@ const input = "field !py-2 !text-sm";
 
 /** Estoque e caixa de envio de cada kit, editáveis sem mexer no código. */
 export async function AdminSettings() {
+  const crmStock = crmEnabled() ? await crmAvailableNotebooks().catch(() => null) : null;
   const [{ data: stock }, saved] = await Promise.all([
     db().from("pa_inventory").select("available").eq("sku", SKU).maybeSingle(),
     savedPackages().catch(() => ({}) as Partial<Record<KitId, Package>>),
@@ -48,12 +50,21 @@ export async function AdminSettings() {
     <div className="mb-10 grid gap-5 lg:grid-cols-[280px_1fr]">
       <section className="rounded-[15px] border border-white/12 bg-panel p-5">
         <h2 className="font-display mb-3 text-lg font-semibold">Estoque</h2>
+        {crmEnabled() ? (
+          <div className="grid gap-2 text-sm">
+            <p>
+              <strong className="font-display text-2xl font-semibold">{crmStock ?? "—"}</strong> cadernos disponíveis
+            </p>
+            <p className="text-[11px] text-[#8a91ad]">Controlado no CRM PenseiAzul (Lovable). Ajuste o estoque por lá.</p>
+          </div>
+        ) : (
         <form action={saveStock} className="grid gap-2">
           <label htmlFor="available" className="text-xs text-[#c4c9db]">Cadernos disponíveis</label>
           <input id="available" name="available" type="number" min={0} step={1} defaultValue={stock?.available ?? ""} className={input} required />
           <button className="pressable mt-1 rounded-[7px] bg-electric px-3 py-2 text-xs font-bold">Salvar estoque</button>
           <p className="text-[11px] text-[#8a91ad]">Baixa sozinho quando um pagamento é aprovado.</p>
         </form>
+        )}
       </section>
 
       <section className="rounded-[15px] border border-white/12 bg-panel p-5">
