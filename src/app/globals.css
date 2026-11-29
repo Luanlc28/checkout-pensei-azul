@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* Cores provisórias da marca — trocar quando chegarem os arquivos da Pensei Azul. */
+@theme {
+  --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3a8a;
+  --color-brand-light: #dbeafe;
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}
