@@ -58,7 +58,8 @@ type MeQuote = {
 /** Cota o frete para o CEP do cliente. Sem token configurado, devolve valores de teste (só fora de produção). */
 export async function quoteShipping(toCep: string, pkg: Package, insuranceCents: number): Promise<ShippingOption[]> {
   if (shippingIsMocked()) {
-    if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production") {
+    // Em produção, o frete de teste só aparece com MODO_TESTE=true (para ver a loja antes das credenciais).
+    if (process.env.VERCEL_ENV === "production" && process.env.MODO_TESTE !== "true") {
       throw new Error("MELHOR_ENVIO_TOKEN não configurado");
     }
     return [
