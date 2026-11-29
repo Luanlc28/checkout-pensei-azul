@@ -98,3 +98,33 @@ body {
     transform: none;
   }
 }
+
+/* Cadernos entrando no leque quando o kit aumenta. */
+.notebook-layer {
+  transition: transform 520ms var(--ease-out), opacity 300ms ease;
+}
+
+/* Revelação da foto real ao rolar (uma vez). */
+.reveal {
+  clip-path: inset(12% 6% 12% 6% round 24px);
+  transform: scale(1.04);
+  opacity: 0.4;
+  transition: clip-path 900ms var(--ease-out), transform 900ms var(--ease-out), opacity 600ms ease;
+}
+.reveal[data-shown="true"] {
+  clip-path: inset(0 0 0 0 round 24px);
+  transform: scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notebook-layer {
+    transition: opacity 200ms ease;
+  }
+  .reveal,
+  .reveal[data-shown="true"] {
+    clip-path: inset(0 0 0 0 round 24px);
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+}

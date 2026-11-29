@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { KitOptions } from "@/components/KitOptions";
+import { NotebookStack } from "@/components/NotebookStack";
 import { useKit } from "@/components/KitProvider";
 import { useToast } from "@/components/Toast";
 import { flyToCart } from "@/lib/flyToCart";
@@ -79,14 +80,15 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
 
   function changeKit(id: KitId, origin: HTMLElement) {
     if (id === kit.id) return;
+    const added = KITS.find((x) => x.id === id)!.notebooks - kit.notebooks;
     setKit(id);
-    flyToCart(origin);
+    if (added > 0) flyToCart(origin, added);
     // Peso e caixa mudam com o kit: a cotação anterior não vale mais.
     setQuote({ status: "idle", options: [] });
     setServiceId(null);
     setOrder(null);
     const k = KITS.find((x) => x.id === id)!;
-    toast.show(`Kit atualizado: ${notebooksLabel(k.notebooks)} no carrinho`);
+    toast.show(added > 0 ? `+${added} ${added === 1 ? "caderno" : "cadernos"} no carrinho · ${notebooksLabel(k.notebooks)} no total` : `Kit atualizado: ${notebooksLabel(k.notebooks)} no carrinho`);
   }
 
   async function calcShipping() {
@@ -377,7 +379,16 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
           <section className={panel} aria-labelledby="resumo-title">
             <h2 id="resumo-title" className={h2}>Resumo do pedido</h2>
             <div className="flex items-center gap-4 border-b border-line pb-[19px]">
-              <Image src="/img/caderno-real.jpg" alt="Caderno PenseiAzul oficial" width={82} height={99} className="h-20 w-[66px] rounded-[7px] object-cover md:h-[99px] md:w-[82px]" />
+              <NotebookStack
+                count={kit.notebooks}
+                src="/img/caderno-real.jpg"
+                alt="Caderno PenseiAzul oficial"
+                width={82}
+                height={99}
+                sizes="82px"
+                className="h-[92px] w-[96px] shrink-0 md:h-[110px] md:w-[110px]"
+                imgClassName="h-20 w-[66px] rounded-[7px] object-cover shadow-[0_8px_20px_#0008] md:h-[99px] md:w-[82px]"
+              />
               <div>
                 <strong className="block text-sm leading-[1.4]">Caderno PenseiAzul<br />Edição 001</strong>
                 <p className="mt-1 text-xs leading-[1.5] text-[#aab2c6]">
