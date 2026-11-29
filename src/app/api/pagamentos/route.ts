@@ -4,6 +4,7 @@ import { paymentClient, orderStatusFromPayment } from "@/lib/mercadoPago";
 import { createLabelForOrder } from "@/lib/labels";
 import { takeStockForOrder } from "@/lib/stock";
 import { syncOrderToCrm } from "@/lib/crm";
+import { assignFounder } from "@/lib/founders";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 
 const bodySchema = z.object({
@@ -99,6 +100,7 @@ export async function POST(req: Request) {
 
     // Cartão aprovado na hora: já gera a etiqueta (o webhook também tenta; a função não duplica).
     after(async () => {
+      if (status === "paid") await assignFounder(order.id);
       await syncOrderToCrm(order.id);
       if (status === "paid") {
         await takeStockForOrder(order);

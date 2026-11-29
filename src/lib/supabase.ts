@@ -64,6 +64,8 @@ export type Order = {
   crm_synced_at: string | null;
   crm_error: string | null;
   paid_at: string | null;
+  signature_path: string | null;
+  founder_number: number | null;
 };
 
 export const ORDERS = "pa_orders";

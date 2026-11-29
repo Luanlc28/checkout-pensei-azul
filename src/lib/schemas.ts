@@ -6,6 +6,8 @@ export const cepSchema = z.string().transform(onlyDigits).pipe(z.string().length
 const utm = z.string().trim().max(100).optional();
 
 export const createOrderSchema = z.object({
+  // Assinatura (caminho SVG só com comandos M/Q/L e números): nada de HTML/SVG livre.
+  signature: z.string().max(38000).regex(/^[MQL0-9.\s-]*$/).optional(),
   utm: z.object({ source: utm, medium: utm, campaign: utm, content: utm }).optional(),
   kit: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   serviceId: z.number().int().positive(),

@@ -9,6 +9,12 @@ Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 79,79 · 2 cadernos +
 - **Etiqueta:** quando o pagamento é aprovado, o webhook compra a etiqueta com o saldo do Melhor Envio e ela aparece pronta para imprimir em `/admin`.
 - **Pedidos e estoque:** Supabase, tabelas `pa_orders` e `pa_inventory` (`supabase/migrations/`).
 
+## Edição Fundador (#1 a #50)
+
+- Enquanto houver vagas, o checkout mostra "Assine o seu caderno" (opcional). A assinatura é guardada como desenho vetorial (SVG) no pedido.
+- Os 50 primeiros pagamentos **aprovados** recebem o número de Fundador (#1 a #50), na ordem de aprovação (`pa_assign_founder`, sem número repetido).
+- No `/admin`, a coluna "Fundador" mostra o número, a prévia da assinatura e o botão "Baixar SVG" para gravar na capa.
+
 ## CRM PenseiAzul (Lovable)
 
 Com `CRM_SYNC_URL` e `CRM_SYNC_SECRET` configurados, cada pedido é enviado ao CRM (rota `/api/public/checkout-sync`, assinada com HMAC):

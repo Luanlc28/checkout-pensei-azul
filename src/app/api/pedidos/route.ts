@@ -48,6 +48,7 @@ export async function POST(req: Request) {
         shipping_service_name: `${shipping.company} ${shipping.name}`.trim(),
         shipping_days: shipping.days,
         package: pkg,
+        signature_path: parsed.data.signature?.trim() || null,
         utm_source: parsed.data.utm?.source || null,
         utm_medium: parsed.data.utm?.medium || null,
         utm_campaign: parsed.data.utm?.campaign || null,

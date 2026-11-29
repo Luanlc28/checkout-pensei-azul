@@ -70,6 +70,7 @@ export async function syncOrderToCrm(orderId: string): Promise<void> {
         utm_campaign: order.utm_campaign,
         utm_content: order.utm_content,
         whatsapp: order.customer_phone,
+        founder_number: order.founder_number,
       },
     });
     await db()

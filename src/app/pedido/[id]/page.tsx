@@ -23,7 +23,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
   const { data: order } = await db()
     .from(ORDERS)
-    .select("id,kit,status,items,subtotal_cents,shipping_cents,total_cents,shipping_service_name,shipping_days,mp_payment_id,tracking_code")
+    .select("id,kit,status,founder_number,signature_path,items,subtotal_cents,shipping_cents,total_cents,shipping_service_name,shipping_days,mp_payment_id,tracking_code")
     .eq("id", id)
     .maybeSingle<Order>();
   if (!order) notFound();
@@ -37,6 +37,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="rounded-[15px] border border-white/12 bg-panel p-5">
         <p className="text-[10px] tracking-[3px] text-[#bdc8f5]">Pedido {order.id.slice(0, 8).toUpperCase()}</p>
         <h1 className="mt-1 text-xl font-bold">{statusText[order.status]}</h1>
+        {order.founder_number && (
+          <p className="mt-3 inline-block rounded-[4px] bg-tag px-3 py-1.5 text-xs font-extrabold tracking-[1.5px] text-[#132d8a]">
+            FUNDADOR #{order.founder_number} · SUA ASSINATURA VAI NA CAPA
+          </p>
+        )}
         {order.tracking_code && <p className="mt-2 text-sm">Código de rastreio: <strong>{order.tracking_code}</strong></p>}
       </div>
 
