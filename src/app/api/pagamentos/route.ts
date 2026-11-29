@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { paymentClient, orderStatusFromPayment } from "@/lib/mercadoPago";
 import { createLabelForOrder } from "@/lib/labels";
+import { takeStockForOrder } from "@/lib/stock";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 
 const bodySchema = z.object({
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
         notification_url: siteUrl.startsWith("https://") ? `${siteUrl}/api/webhooks/mercadopago` : undefined,
         statement_descriptor: process.env.MP_STATEMENT_DESCRIPTOR || "PENSEIAZUL",
         additional_info: {
-          items: order.items.map((i) => ({
+          items: order.items.filter((i) => i.unitCents > 0).map((i) => ({
             id: i.productId,
             title: i.name,
             quantity: i.quantity,
@@ -96,7 +97,12 @@ export async function POST(req: Request) {
       .eq("id", order.id);
 
     // Cartão aprovado na hora: já gera a etiqueta (o webhook também tenta; a função não duplica).
-    if (status === "paid") after(() => createLabelForOrder(order.id).then(() => undefined));
+    if (status === "paid") {
+      after(async () => {
+        await takeStockForOrder(order);
+        await createLabelForOrder(order.id);
+      });
+    }
 
     return NextResponse.json({ paymentId: payment.id, status: payment.status, statusDetail: payment.status_detail });
   } catch (e) {

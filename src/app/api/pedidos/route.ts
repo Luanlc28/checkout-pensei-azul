@@ -1,40 +1,46 @@
 import { NextResponse } from "next/server";
-import { buildPackage, priceCart } from "@/lib/cart";
+import { getKit, parseKit, PRODUCT_NAME, SKU } from "@/lib/kits";
+import { packageForKit } from "@/lib/package";
 import { createOrderSchema } from "@/lib/schemas";
 import { quoteShipping } from "@/lib/melhorEnvio";
+import { availableNotebooks } from "@/lib/stock";
 import { db, ORDERS } from "@/lib/supabase";
 
-/** Cria o pedido. Preço e frete são recalculados aqui: o navegador só informa o que foi escolhido. */
+/** Cria o pedido. Preço do kit e frete são recalculados aqui: o navegador só diz o que foi escolhido. */
 export async function POST(req: Request) {
   const parsed = createOrderSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Dados inválidos", issues: parsed.error.issues }, { status: 400 });
+    return NextResponse.json({ error: "Confira os dados", issues: parsed.error.issues }, { status: 400 });
   }
-  const { items, serviceId, customer, address } = parsed.data;
+  const { serviceId, customer, address } = parsed.data;
+  const kit = getKit(parseKit(parsed.data.kit));
 
   try {
-    const cart = priceCart(items);
-    const pkg = buildPackage(cart.lines);
-    const options = await quoteShipping(address.cep, pkg, cart.subtotalCents);
+    const stock = await availableNotebooks();
+    if (stock !== null && stock < kit.notebooks) {
+      return NextResponse.json({ error: "Este kit esgotou. Escolha outro kit." }, { status: 409 });
+    }
+
+    const pkg = packageForKit(kit.id);
+    const options = await quoteShipping(address.cep, pkg, kit.totalCents);
     const shipping = options.find((o) => o.serviceId === serviceId);
     if (!shipping) return NextResponse.json({ error: "Opção de frete indisponível. Calcule de novo." }, { status: 409 });
 
-    const totalCents = cart.subtotalCents + shipping.priceCents;
+    const totalCents = kit.totalCents + shipping.priceCents;
     const { data, error } = await db()
       .from(ORDERS)
       .insert({
+        kit: kit.id,
         customer_name: customer.name,
         customer_email: customer.email,
         customer_cpf: customer.cpf,
         customer_phone: customer.phone,
         address,
-        items: cart.lines.map((l) => ({
-          productId: l.product.id,
-          name: l.product.name,
-          quantity: l.quantity,
-          unitCents: l.product.priceCents,
-        })),
-        subtotal_cents: cart.subtotalCents,
+        items: [
+          { productId: SKU, name: PRODUCT_NAME, quantity: kit.notebooks, unitCents: kit.unitCents },
+          { productId: "caneta-branca", name: "Caneta branca (brinde)", quantity: kit.pens, unitCents: 0 },
+        ],
+        subtotal_cents: kit.totalCents,
         shipping_cents: shipping.priceCents,
         total_cents: totalCents,
         shipping_service_id: shipping.serviceId,
@@ -49,6 +55,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ orderId: data.id, totalCents });
   } catch (e) {
     console.error("Erro ao criar pedido", e);
-    return NextResponse.json({ error: "Não foi possível criar o pedido" }, { status: 500 });
+    return NextResponse.json({ error: "Não foi possível criar o pedido. Tente de novo." }, { status: 500 });
   }
 }

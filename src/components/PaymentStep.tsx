@@ -24,7 +24,7 @@ export default function PaymentStep({ publicKey, orderId, totalCents, email, onP
 
   return (
     <div>
-      {error && <p className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mb-3 rounded-lg bg-[#3a1220] p-3 text-xs text-[#ffc2cb]" role="alert">{error}</p>}
       <Payment
         initialization={{ amount: totalCents / 100, payer: { email } }}
         customization={{
@@ -34,7 +34,19 @@ export default function PaymentStep({ publicKey, orderId, totalCents, email, onP
             debitCard: "all",
             maxInstallments: 12,
           },
-          visual: { style: { theme: "default" } },
+          visual: {
+            style: {
+              theme: "dark",
+              customVariables: {
+                baseColor: "#0738fa",
+                formBackgroundColor: "#0d122b",
+                inputBackgroundColor: "#070b1b",
+                outlinePrimaryColor: "#303a59",
+                textPrimaryColor: "#ffffff",
+                textSecondaryColor: "#9da5be",
+              },
+            },
+          },
         }}
         onSubmit={async ({ formData }) => {
           setError(null);

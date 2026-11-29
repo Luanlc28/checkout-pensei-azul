@@ -1,13 +1,98 @@
 @import "tailwindcss";
 
-/* Cores provisórias da marca — trocar quando chegarem os arquivos da Pensei Azul. */
+/* Identidade PenseiAzul (do protótipo Edição 001). */
 @theme {
-  --color-brand: #1d4ed8;
-  --color-brand-dark: #1e3a8a;
-  --color-brand-light: #dbeafe;
+  --color-navy: #050719;
+  --color-panel: #0d122b;
+  --color-card: #10152d;
+  --color-field: #070b1b;
+  --color-electric: #0738fa;
+  --color-accent: #6880ff;
+  --color-accent-soft: #9db2ff;
+  --color-line: #ffffff24;
+  --color-sub: #9da5be;
+  --color-tag: #d5e1ff;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+html {
+  background: var(--color-navy);
+  color-scheme: dark;
+}
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--color-navy);
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-soft);
+  outline-offset: 2px;
+}
+
+/* Elementos clicáveis respondem ao toque. */
+.pressable {
+  transition: transform 160ms var(--ease-out), border-color 200ms ease, background-color 200ms ease, filter 200ms ease;
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pressable-lift:hover:not(:disabled) {
+    border-color: #879aff;
+  }
+  .cta:hover:not(:disabled) {
+    filter: brightness(1.2);
+  }
+}
+
+.field {
+  width: 100%;
+  min-width: 0;
+  background: var(--color-field);
+  color: #fff;
+  border: 1px solid #303a59;
+  border-radius: 7px;
+  padding: 14px;
+  font-size: 16px; /* 16px evita zoom automático no iPhone */
+  outline: 0;
+  transition: border-color 150ms ease;
+}
+.field::placeholder {
+  color: #6f7894;
+}
+.field:focus {
+  border-color: #8099ff;
+}
+.field[aria-invalid="true"] {
+  border-color: #ff7a8a;
+}
+
+/* Badge do carrinho: pulsa quando a quantidade muda. */
+@keyframes badge-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.badge-pop {
+  animation: badge-pop 420ms var(--ease-out);
+}
+
+.toast {
+  transition: transform 400ms ease, opacity 400ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-pop {
+    animation: none;
+  }
+  .pressable,
+  .toast {
+    transition: opacity 200ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
 }

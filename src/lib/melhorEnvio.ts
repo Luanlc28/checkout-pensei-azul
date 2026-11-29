@@ -1,5 +1,5 @@
 import "server-only";
-import type { Package } from "@/lib/cart";
+import type { Package } from "@/lib/package";
 import type { Order } from "@/lib/supabase";
 import { onlyDigits } from "@/lib/format";
 
@@ -125,7 +125,7 @@ export async function addLabelToCart(order: Order): Promise<string> {
       state_abbr: a.state,
       postal_code: onlyDigits(a.cep),
     },
-    products: order.items.map((i) => ({ name: i.name, quantity: i.quantity, unitary_value: i.unitCents / 100 })),
+    products: order.items.filter((i) => i.unitCents > 0).map((i) => ({ name: i.name, quantity: i.quantity, unitary_value: i.unitCents / 100 })),
     volumes: [
       {
         height: order.package.heightCm,

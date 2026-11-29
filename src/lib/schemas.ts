@@ -1,15 +1,10 @@
 import { z } from "zod";
 import { isValidCpf, onlyDigits } from "@/lib/format";
 
-export const cartLinesSchema = z
-  .array(z.object({ productId: z.string().min(1).max(100), quantity: z.number().int().min(1).max(20) }))
-  .min(1)
-  .max(50);
-
 export const cepSchema = z.string().transform(onlyDigits).pipe(z.string().length(8, "CEP inválido"));
 
 export const createOrderSchema = z.object({
-  items: cartLinesSchema,
+  kit: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   serviceId: z.number().int().positive(),
   customer: z.object({
     name: z.string().trim().min(3).max(120),

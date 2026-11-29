@@ -1,20 +1,23 @@
 # Checkout Pensei Azul
 
-Vitrine + checkout transparente da loja Pensei Azul (Next.js na Vercel).
+Página de venda + checkout do Caderno PenseiAzul Edição 001 (Next.js na Vercel).
+
+Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 79,79 · 2 cadernos + 2 canetas R$ 139,38 · 3 cadernos + 5 canetas R$ 178,77. Canetas são brinde.
 
 - **Pagamento:** Mercado Pago Payment Brick (Pix, cartão de crédito e débito), dentro do site.
 - **Frete:** calculado pelo CEP via Melhor Envio (Correios PAC e SEDEX).
 - **Etiqueta:** quando o pagamento é aprovado, o webhook compra a etiqueta com o saldo do Melhor Envio e ela aparece pronta para imprimir em `/admin`.
-- **Pedidos:** Supabase, tabela `pa_orders` (`supabase/migrations/0001_pa_orders.sql`).
+- **Pedidos e estoque:** Supabase, tabelas `pa_orders` e `pa_inventory` (`supabase/migrations/`).
 
 ## Fluxo
 
-1. Cliente escolhe produtos (`/`) e vai para `/checkout`.
-2. Digita o CEP: endereço é preenchido (ViaCEP) e o frete é cotado (`POST /api/frete`).
-3. "Ir para o pagamento" cria o pedido (`POST /api/pedidos`). Preço e frete são recalculados no servidor.
-4. Payment Brick envia o pagamento (`POST /api/pagamentos`). O valor cobrado vem do pedido salvo.
-5. Mercado Pago chama `POST /api/webhooks/mercadopago`. O servidor confere o pagamento direto na API do Mercado Pago, marca o pedido como pago e gera a etiqueta.
-6. Em `/admin` você vê os pedidos e imprime as etiquetas.
+1. Cliente escolhe o kit (`/`) e vai para `/checkout?kit=N` (kit salvo na URL e no navegador).
+2. No checkout pode trocar de kit (cartões de upgrade + animação até o carrinho). Trocar o kit limpa o frete.
+3. Digita o CEP: endereço é preenchido (ViaCEP) e o frete é cotado (`POST /api/frete/cotar`).
+4. "Continuar para pagamento" cria o pedido (`POST /api/pedidos`). Preço e frete são recalculados no servidor.
+5. Payment Brick envia o pagamento (`POST /api/pagamentos`). O valor cobrado vem do pedido salvo.
+6. Mercado Pago chama `POST /api/webhooks/mercadopago`. O servidor confere o pagamento direto na API do Mercado Pago, marca o pedido como pago, baixa o estoque e gera a etiqueta.
+7. Em `/admin` você vê os pedidos e imprime as etiquetas.
 
 ## Rodar localmente
 
@@ -28,8 +31,9 @@ Sem `MELHOR_ENVIO_TOKEN`, o frete usa valores de teste (fora de produção).
 
 ## Antes de ir ao ar
 
-- Trocar os produtos provisórios em `src/data/products.ts` (peso e medidas reais, embalado).
-- Cores e logo da marca em `src/app/globals.css` e `src/components/Header.tsx`.
+- Peso e medidas reais de cada kit: variável `SHIPPING_PACKAGES` (ou `src/lib/package.ts`).
+- Estoque: `insert into pa_inventory (sku, available) values ('caderno-001', N);` no Supabase. Sem essa linha, não há controle de estoque.
+- Fonte oficial Penseiazul: colocar o arquivo em `public/fonts` e trocar `--font-sans` em `src/app/globals.css`.
 - Cadastrar as variáveis do `.env.example` na Vercel.
 - No Mercado Pago, cadastrar o webhook `https://SEU-DOMINIO/api/webhooks/mercadopago` (evento Pagamentos) e copiar a assinatura secreta para `MP_WEBHOOK_SECRET`.
 - No Melhor Envio, gerar o token com permissões de cotação, carrinho, compra, geração e impressão de etiquetas, e manter saldo na carteira.

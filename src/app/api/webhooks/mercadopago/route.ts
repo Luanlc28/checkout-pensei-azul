@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { paymentClient, orderStatusFromPayment, verifyWebhookSignature } from "@/lib/mercadoPago";
 import { createLabelForOrder } from "@/lib/labels";
+import { takeStockForOrder } from "@/lib/stock";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 
 /**
@@ -66,7 +67,12 @@ export async function POST(req: Request) {
       .eq("id", order.id);
   }
 
-  if (newStatus === "paid") after(() => createLabelForOrder(order.id).then(() => undefined));
+  if (newStatus === "paid") {
+    after(async () => {
+      await takeStockForOrder(order);
+      await createLabelForOrder(order.id);
+    });
+  }
 
   return NextResponse.json({ ok: true });
 }

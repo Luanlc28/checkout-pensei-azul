@@ -1,126 +1,165 @@
 "use client";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { useCart } from "@/components/CartProvider";
-import { findProduct } from "@/data/products";
-import { formatBRL, onlyDigits } from "@/lib/format";
+import { useRef, useState } from "react";
+import { KitOptions } from "@/components/KitOptions";
+import { useKit } from "@/components/KitProvider";
+import { useToast } from "@/components/Toast";
+import { flyToCart } from "@/lib/flyToCart";
+import { formatBRL, isValidCpf, onlyDigits } from "@/lib/format";
+import { KITS, notebooksLabel, pensLabel, type KitId } from "@/lib/kits";
 
 const PaymentStep = dynamic(() => import("@/components/PaymentStep"), {
   ssr: false,
-  loading: () => <p className="text-sm text-slate-500">Carregando pagamento…</p>,
+  loading: () => <p className="text-xs text-sub">Carregando formas de pagamento…</p>,
 });
 
 type ShippingOption = { serviceId: number; name: string; company: string; priceCents: number; days: number | null };
+type Form = {
+  name: string; email: string; phone: string; cpf: string;
+  street: string; number: string; complement: string; district: string; city: string; state: string;
+};
+const emptyForm: Form = { name: "", email: "", phone: "", cpf: "", street: "", number: "", complement: "", district: "", city: "", state: "" };
 
-const emptyForm = {
-  name: "",
-  email: "",
-  cpf: "",
-  phone: "",
-  cep: "",
-  street: "",
-  number: "",
-  complement: "",
-  district: "",
-  city: "",
-  state: "",
+const maskCep = (v: string) => {
+  const d = onlyDigits(v).slice(0, 8);
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+};
+const maskCpf = (v: string) =>
+  onlyDigits(v).slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+const maskPhone = (v: string) => {
+  const d = onlyDigits(v).slice(0, 11);
+  if (d.length <= 2) return d;
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
 };
 
-const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-brand";
+function validate(f: Form, cep: string): Partial<Record<keyof Form | "cep", string>> {
+  const e: Partial<Record<keyof Form | "cep", string>> = {};
+  if (f.name.trim().split(/\s+/).length < 2) e.name = "Digite nome e sobrenome";
+  if (!/^\S+@\S+\.\S+$/.test(f.email)) e.email = "E-mail inválido";
+  const phone = onlyDigits(f.phone);
+  if (phone.length < 10 || phone.length > 11) e.phone = "WhatsApp com DDD";
+  if (!isValidCpf(f.cpf)) e.cpf = "CPF inválido";
+  if (onlyDigits(cep).length !== 8) e.cep = "CEP inválido";
+  if (f.street.trim().length < 2) e.street = "Informe a rua";
+  if (!f.number.trim()) e.number = "Informe o número";
+  if (!f.district.trim()) e.district = "Informe o bairro";
+  if (!f.city.trim()) e.city = "Informe a cidade";
+  if (!/^[A-Za-z]{2}$/.test(f.state.trim())) e.state = "UF";
+  return e;
+}
 
-export function CheckoutClient({ publicKey }: { publicKey: string }) {
+const panel = "mb-[18px] rounded-[15px] border border-white/12 bg-panel p-[17px] md:p-6";
+const h2 = "mb-[19px] text-base font-extrabold";
+
+export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock: number | null }) {
   const router = useRouter();
-  const { lines, setQuantity, clear } = useCart();
-  const [form, setForm] = useState(emptyForm);
-  const [options, setOptions] = useState<ShippingOption[]>([]);
+  const { kit, setKit } = useKit();
+  const toast = useToast();
+  const paymentRef = useRef<HTMLElement>(null);
+
+  const [cep, setCep] = useState("");
+  const [quote, setQuote] = useState<{ status: "idle" | "loading" | "error" | "done"; message?: string; options: ShippingOption[] }>({
+    status: "idle",
+    options: [],
+  });
   const [serviceId, setServiceId] = useState<number | null>(null);
-  const [quoting, setQuoting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [form, setForm] = useState<Form>(emptyForm);
+  const [errors, setErrors] = useState<ReturnType<typeof validate>>({});
   const [order, setOrder] = useState<{ orderId: string; totalCents: number } | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const items = useMemo(
-    () =>
-      lines
-        .map((l) => ({ line: l, product: findProduct(l.productId) }))
-        .filter((x): x is { line: typeof x.line; product: NonNullable<typeof x.product> } => !!x.product),
-    [lines],
-  );
-  const subtotal = items.reduce((s, { line, product }) => s + product.priceCents * line.quantity, 0);
-  const shipping = options.find((o) => o.serviceId === serviceId);
-  const cep = onlyDigits(form.cep);
-  const cartKey = JSON.stringify(lines);
+  const shipping = quote.options.find((o) => o.serviceId === serviceId) ?? null;
+  const total = kit.totalCents + (shipping?.priceCents ?? 0);
 
-  const set = (field: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((f) => ({ ...f, [field]: e.target.value }));
-    setOrder(null); // mudou algo: precisa recriar o pedido
-  };
+  function changeKit(id: KitId, origin: HTMLElement) {
+    if (id === kit.id) return;
+    setKit(id);
+    flyToCart(origin);
+    // Peso e caixa mudam com o kit: a cotação anterior não vale mais.
+    setQuote({ status: "idle", options: [] });
+    setServiceId(null);
+    setOrder(null);
+    const k = KITS.find((x) => x.id === id)!;
+    toast.show(`Kit atualizado: ${notebooksLabel(k.notebooks)} no carrinho`);
+  }
 
-  // Preenche o endereço pelo CEP (ViaCEP).
-  useEffect(() => {
-    if (cep.length !== 8) return;
-    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+  async function calcShipping() {
+    const digits = onlyDigits(cep);
+    if (digits.length !== 8) {
+      setQuote({ status: "error", message: "Digite um CEP válido com 8 números.", options: [] });
+      return;
+    }
+    setQuote({ status: "loading", options: [] });
+    setServiceId(null);
+    setOrder(null);
+    // Preenche o endereço pelo CEP (não bloqueia a cotação).
+    fetch(`https://viacep.com.br/ws/${digits}/json/`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.erro) return;
+        if (d?.erro) return;
         setForm((f) => ({
           ...f,
-          street: f.street || d.logradouro || "",
-          district: f.district || d.bairro || "",
+          street: d.logradouro || f.street,
+          district: d.bairro || f.district,
           city: d.localidade || f.city,
           state: d.uf || f.state,
         }));
       })
       .catch(() => {});
-  }, [cep]);
+    try {
+      const res = await fetch("/api/frete/cotar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cep: digits, kit: kit.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setQuote({ status: "error", message: data.error, options: [] });
+      if (!data.options.length) return setQuote({ status: "error", message: "Nenhuma entrega disponível para este CEP.", options: [] });
+      setQuote({ status: "done", options: data.options });
+      setServiceId(data.options[0].serviceId);
+    } catch {
+      setQuote({ status: "error", message: "Não foi possível calcular o frete. Verifique sua conexão.", options: [] });
+    }
+  }
 
-  // Calcula o frete quando o CEP está completo ou o carrinho muda.
-  useEffect(() => {
-    setOptions([]);
-    setServiceId(null);
+  const set = (field: keyof Form, mask?: (v: string) => string) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = mask ? mask(e.target.value) : e.target.value;
+    setForm((f) => ({ ...f, [field]: value }));
+    setErrors((er) => ({ ...er, [field]: undefined }));
     setOrder(null);
-    if (cep.length !== 8 || lines.length === 0) return;
-    let cancelled = false;
-    setQuoting(true);
-    setMessage(null);
-    fetch("/api/frete", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cep, items: lines }),
-    })
-      .then(async (r) => {
-        const d = await r.json();
-        if (cancelled) return;
-        if (!r.ok) return setMessage(d.error ?? "Erro ao calcular frete");
-        setOptions(d.options);
-        if (d.options.length === 0) setMessage("Nenhuma opção de entrega para este CEP.");
-        else setServiceId(d.options[0].serviceId);
-      })
-      .catch(() => !cancelled && setMessage("Erro ao calcular frete"))
-      .finally(() => !cancelled && setQuoting(false));
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cep, cartKey]);
+  };
 
-  async function goToPayment(e: React.FormEvent) {
-    e.preventDefault();
-    if (!serviceId) return setMessage("Escolha uma opção de frete.");
-    setCreating(true);
-    setMessage(null);
+  async function continueToPayment() {
+    setSubmitError(null);
+    if (!shipping) {
+      setSubmitError("Calcule e escolha o frete antes de continuar.");
+      document.getElementById("cep")?.focus();
+      return;
+    }
+    const v = validate(form, cep);
+    setErrors(v);
+    const first = Object.keys(v)[0];
+    if (first) {
+      document.getElementById(first)?.focus();
+      setSubmitError("Confira os campos destacados.");
+      return;
+    }
+    setSubmitting(true);
     try {
       const res = await fetch("/api/pedidos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: lines,
-          serviceId,
+          kit: kit.id,
+          serviceId: shipping.serviceId,
           customer: { name: form.name, email: form.email, cpf: form.cpf, phone: form.phone },
           address: {
-            cep: form.cep,
+            cep,
             street: form.street,
             number: form.number,
             complement: form.complement || undefined,
@@ -130,133 +169,228 @@ export function CheckoutClient({ publicKey }: { publicKey: string }) {
           },
         }),
       });
-      const d = await res.json();
-      if (!res.ok) {
-        const fields = (d.issues ?? []).map((i: { path: string[] }) => i.path.join(".")).join(", ");
-        return setMessage(`${d.error ?? "Erro ao criar pedido"}${fields ? `: confira ${fields}` : ""}`);
-      }
-      setOrder(d);
+      const data = await res.json();
+      if (!res.ok) return setSubmitError(data.error ?? "Não foi possível criar o pedido.");
+      setOrder(data);
+      requestAnimationFrame(() => paymentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch {
+      setSubmitError("Sem conexão. Tente de novo.");
     } finally {
-      setCreating(false);
+      setSubmitting(false);
     }
   }
 
-  if (items.length === 0) {
-    return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
-        <p className="mb-4">Seu carrinho está vazio.</p>
-        <Link href="/" className="font-medium text-brand underline">
-          Ver produtos
-        </Link>
-      </div>
-    );
-  }
+  const field = (id: keyof Form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, mask?: (v: string) => string, span2 = false) => (
+    <div className={`grid gap-[7px] ${span2 ? "col-span-2" : "col-span-2 sm:col-span-1"}`}>
+      <label htmlFor={id} className="text-[11px] text-[#c4c9db]">{label}</label>
+      <input
+        id={id}
+        className="field"
+        value={form[id]}
+        onChange={set(id, mask)}
+        aria-invalid={!!errors[id]}
+        aria-describedby={errors[id] ? `${id}-err` : undefined}
+        {...props}
+      />
+      {errors[id] && <span id={`${id}-err`} className="text-[11px] text-[#ff9aa7]">{errors[id]}</span>}
+    </div>
+  );
+
+  const cta = (className: string) => (
+    <div className={className}>
+      {submitError && <p role="alert" className="mt-4 rounded-lg bg-[#3a1220] p-3 text-xs text-[#ffc2cb]">{submitError}</p>}
+      {!order && (
+        <button
+          type="button"
+          onClick={continueToPayment}
+          disabled={submitting}
+          className="pressable cta mt-[21px] flex min-h-14 w-full items-center justify-center gap-[15px] rounded-[9px] border border-[#2453ff] bg-electric text-[13px] font-extrabold uppercase tracking-[1px] disabled:opacity-60"
+        >
+          {submitting ? "CRIANDO PEDIDO…" : <>CONTINUAR PARA PAGAMENTO <span aria-hidden>↗</span></>}
+        </button>
+      )}
+      <p className="my-3.5 text-center text-[11px] text-[#a0abc5]">Checkout seguro • Dados protegidos</p>
+    </div>
+  );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <form onSubmit={goToPayment} className="space-y-6">
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-lg font-semibold">Seus dados</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input className={`${input} sm:col-span-2`} placeholder="Nome completo" value={form.name} onChange={set("name")} required autoComplete="name" />
-            <input className={input} type="email" placeholder="E-mail" value={form.email} onChange={set("email")} required autoComplete="email" />
-            <input className={input} placeholder="Celular com DDD" value={form.phone} onChange={set("phone")} required inputMode="tel" autoComplete="tel" />
-            <input className={input} placeholder="CPF" value={form.cpf} onChange={set("cpf")} required inputMode="numeric" />
-          </div>
-        </section>
+    <main className="mx-auto max-w-[1180px] px-[17px] pb-16 pt-1.5 md:px-[26px] md:pt-[30px]">
+      <div className="mb-[19px] flex items-center justify-between md:mb-8">
+        <div>
+          <Link href={`/?kit=${kit.id}`} className="inline-block py-2.5 text-xs tracking-[1px] text-[#b6bdd5]">
+            ← VOLTAR PARA A PÁGINA DO CADERNO
+          </Link>
+          <div className="mb-3 text-[10px] tracking-[3px] text-[#bdc8f5]">PENSEIAZUL / CHECKOUT</div>
+          <h1 className="my-[7px] text-[25px] font-bold tracking-[-0.5px] md:text-[30px]">Seu caderno azul está quase chegando.</h1>
+          <p className="my-[7px] text-[13px] text-[#929bb5]">Revise seu kit e finalize os dados da compra.</p>
+        </div>
+        <div className="hidden text-[11px] font-bold tracking-[5px] text-[#8b93ae] md:block">EDIÇÃO 001</div>
+      </div>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-lg font-semibold">Entrega</h2>
-          <div className="grid gap-3 sm:grid-cols-6">
-            <input className={`${input} sm:col-span-2`} placeholder="CEP" value={form.cep} onChange={set("cep")} required inputMode="numeric" maxLength={9} autoComplete="postal-code" />
-            <input className={`${input} sm:col-span-4`} placeholder="Rua" value={form.street} onChange={set("street")} required />
-            <input className={`${input} sm:col-span-2`} placeholder="Número" value={form.number} onChange={set("number")} required />
-            <input className={`${input} sm:col-span-4`} placeholder="Complemento (opcional)" value={form.complement} onChange={set("complement")} />
-            <input className={`${input} sm:col-span-3`} placeholder="Bairro" value={form.district} onChange={set("district")} required />
-            <input className={`${input} sm:col-span-2`} placeholder="Cidade" value={form.city} onChange={set("city")} required />
-            <input className={`${input} sm:col-span-1`} placeholder="UF" value={form.state} onChange={set("state")} required maxLength={2} />
-          </div>
-
-          <div className="mt-5 space-y-2">
-            {cep.length !== 8 && <p className="text-sm text-slate-500">Digite o CEP para calcular o frete.</p>}
-            {quoting && <p className="text-sm text-slate-500">Calculando frete…</p>}
-            {options.map((o) => (
-              <label key={o.serviceId} className="flex cursor-pointer items-center justify-between rounded-lg border border-slate-200 p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-light">
-                <span className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name="shipping"
-                    checked={serviceId === o.serviceId}
-                    onChange={() => {
-                      setServiceId(o.serviceId);
-                      setOrder(null);
-                    }}
-                  />
-                  <span>
-                    <span className="font-medium">{o.company} {o.name}</span>
-                    {o.days != null && <span className="block text-sm text-slate-500">até {o.days} dias úteis</span>}
-                  </span>
-                </span>
-                <span className="font-semibold">{formatBRL(o.priceCents)}</span>
-              </label>
-            ))}
-          </div>
-        </section>
-
-        {message && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{message}</p>}
-
-        {!order && (
-          <button
-            type="submit"
-            disabled={creating || !serviceId}
-            className="w-full rounded-lg bg-brand px-4 py-3 font-semibold text-white hover:bg-brand-dark disabled:opacity-50"
-          >
-            {creating ? "Aguarde…" : "Ir para o pagamento"}
-          </button>
-        )}
-
-        {order && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="mb-4 text-lg font-semibold">Pagamento</h2>
-            {publicKey ? (
-              <PaymentStep
-                publicKey={publicKey}
-                orderId={order.orderId}
-                totalCents={order.totalCents}
-                email={form.email}
-                onPaid={() => {
-                  clear();
-                  router.push(`/pedido/${order.orderId}`);
-                }}
-              />
+      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.13fr)_minmax(330px,.87fr)] lg:items-start lg:gap-[30px]">
+        <div className="order-2 lg:order-1">
+          <section className={panel} aria-labelledby="kit-title">
+            <h2 id="kit-title" className={h2}>01. Seu kit</h2>
+            <KitOptions selected={kit.id} onSelect={changeKit} stock={stock} label="Seu kit" compact />
+            {kit.id < 3 ? (
+              <div>
+                <div className="mb-[13px] mt-6 flex items-center justify-between gap-2.5">
+                  <strong className="text-sm">Que tal aproveitar mais?</strong>
+                  <span className="text-xs text-[#c2d0ff]">PREÇO MENOR POR CADERNO ↗</span>
+                </div>
+                {KITS.filter((k) => k.id > kit.id && (stock === null || stock >= k.notebooks)).map((k) => (
+                  <div key={k.id} className="my-[9px] flex items-center justify-between gap-2.5 rounded-[10px] border border-[#2c559b] bg-[#0b2141] px-3.5 py-[15px]">
+                    <div>
+                      <strong className="text-[13px]">LEVE {k.notebooks} CADERNOS + {k.pens} CANETAS GRÁTIS</strong>
+                      <p className="mt-[5px] text-[11px] text-[#b9c4e1]">
+                        {formatBRL(k.unitCents)} por caderno · Você economiza {formatBRL((KITS[0].unitCents - k.unitCents) * k.notebooks)} em relação
+                        ao preço unitário do kit de 1.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => changeKit(k.id, e.currentTarget)}
+                      className="pressable whitespace-nowrap rounded-[7px] bg-[#1e49ed] px-3.5 py-2.5 text-[11px] font-extrabold"
+                    >
+                      QUERO ESSE →
+                    </button>
+                  </div>
+                ))}
+              </div>
             ) : (
-              <p className="text-sm text-red-700">NEXT_PUBLIC_MP_PUBLIC_KEY não configurada.</p>
+              <p className="mt-4 text-[11px] leading-[1.6] text-[#929cb7]">✓ Você escolheu o kit com o menor preço por caderno e ganhou 5 canetas.</p>
             )}
           </section>
-        )}
-      </form>
 
-      <aside className="h-fit rounded-xl border border-slate-200 bg-white p-5 lg:sticky lg:top-6">
-        <h2 className="mb-4 text-lg font-semibold">Resumo</h2>
-        <ul className="space-y-3">
-          {items.map(({ line, product }) => (
-            <li key={product.id} className="flex items-center justify-between gap-2 text-sm">
-              <span className="flex-1">{product.name}</span>
-              <span className="flex items-center gap-1">
-                <button type="button" className="h-7 w-7 rounded border" onClick={() => setQuantity(product.id, line.quantity - 1)} aria-label="Diminuir">−</button>
-                <span className="w-6 text-center">{line.quantity}</span>
-                <button type="button" className="h-7 w-7 rounded border" onClick={() => setQuantity(product.id, line.quantity + 1)} aria-label="Aumentar">+</button>
-              </span>
-              <span className="w-20 text-right">{formatBRL(product.priceCents * line.quantity)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-4 space-y-1 border-t pt-4 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatBRL(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Frete</dt><dd>{shipping ? formatBRL(shipping.priceCents) : "—"}</dd></div>
-          <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatBRL(subtotal + (shipping?.priceCents ?? 0))}</dd></div>
-        </dl>
-      </aside>
-    </div>
+          <section className={panel} aria-labelledby="frete-title">
+            <h2 id="frete-title" className={h2}>02. Calcule o frete</h2>
+            <form
+              className="flex gap-2.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                calcShipping();
+              }}
+            >
+              <input
+                id="cep"
+                className="field"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                placeholder="Digite seu CEP"
+                aria-label="CEP"
+                aria-invalid={!!errors.cep}
+                value={cep}
+                onChange={(e) => {
+                  setCep(maskCep(e.target.value));
+                  setErrors((er) => ({ ...er, cep: undefined }));
+                }}
+              />
+              <button
+                type="submit"
+                disabled={quote.status === "loading"}
+                className="pressable whitespace-nowrap rounded-[7px] border border-[#7488ff] bg-[#243fbe] px-[19px] text-xs font-bold disabled:opacity-60"
+              >
+                {quote.status === "loading" ? "…" : "CALCULAR →"}
+              </button>
+            </form>
+            <div aria-live="polite">
+              {quote.status === "idle" && (
+                <p className="mt-2.5 text-[11px] leading-[1.6] text-[#929cb7]">Transportadora, valor e prazo aparecem aqui depois do cálculo.</p>
+              )}
+              {quote.status === "loading" && <p className="mt-2.5 text-[11px] text-[#929cb7]">Consultando transportadoras…</p>}
+              {quote.status === "error" && <p className="mt-2.5 text-[11px] text-[#ff9aa7]">{quote.message}</p>}
+              {quote.status === "done" && (
+                <div role="radiogroup" aria-label="Opções de frete" className="mt-3.5 grid gap-2">
+                  {quote.options.map((o) => {
+                    const active = o.serviceId === serviceId;
+                    return (
+                      <button
+                        key={o.serviceId}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setServiceId(o.serviceId);
+                          setOrder(null);
+                        }}
+                        className={`pressable flex items-center justify-between gap-3 rounded-[10px] border p-3.5 text-left ${
+                          active ? "border-[#708cff] bg-[#152258]" : "border-[#343d57] bg-[#090e23]"
+                        }`}
+                      >
+                        <span>
+                          <span className="block text-[13px] font-bold">{o.company} {o.name}</span>
+                          {o.days != null && <span className="mt-1 block text-[11px] text-[#aab2c6]">Até {o.days} {o.days === 1 ? "dia útil" : "dias úteis"}</span>}
+                        </span>
+                        <strong className="text-sm">{formatBRL(o.priceCents)}</strong>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className={panel} aria-labelledby="dados-title">
+            <h2 id="dados-title" className={h2}>03. Seus dados</h2>
+            <div className="grid grid-cols-2 gap-2.5 md:gap-3">
+              {field("name", "Nome completo", { autoComplete: "name", placeholder: "Seu nome completo" }, undefined, true)}
+              {field("email", "E-mail", { type: "email", autoComplete: "email", placeholder: "voce@email.com" })}
+              {field("phone", "WhatsApp", { type: "tel", autoComplete: "tel", placeholder: "(21) 99999-9999" }, maskPhone)}
+              {field("cpf", "CPF (para nota e etiqueta)", { inputMode: "numeric", placeholder: "000.000.000-00" }, maskCpf, true)}
+              {field("street", "Rua", { autoComplete: "address-line1", placeholder: "Preenchida pelo CEP" }, undefined, true)}
+              {field("number", "Número", { autoComplete: "off", placeholder: "123" })}
+              {field("complement", "Complemento (opcional)", { autoComplete: "address-line2", placeholder: "Apto, bloco…" })}
+              {field("district", "Bairro", { placeholder: "Bairro" })}
+              {field("city", "Cidade", { autoComplete: "address-level2", placeholder: "Cidade" })}
+              {field("state", "UF", { autoComplete: "address-level1", placeholder: "RJ", maxLength: 2 }, (v) => v.toUpperCase())}
+            </div>
+            {cta("lg:hidden")}
+          </section>
+
+          <section ref={paymentRef} className={`${panel} scroll-mt-28`} aria-labelledby="pagamento-title">
+            <h2 id="pagamento-title" className={h2}>04. Forma de pagamento</h2>
+            {!order && <p className="text-[11px] leading-[1.6] text-[#929cb7]">Pix e cartão aparecem aqui depois que você confirmar kit, frete e dados.</p>}
+            {order &&
+              (publicKey ? (
+                <PaymentStep
+                  publicKey={publicKey}
+                  orderId={order.orderId}
+                  totalCents={order.totalCents}
+                  email={form.email}
+                  onPaid={() => router.push(`/pedido/${order.orderId}`)}
+                />
+              ) : (
+                <p className="text-xs text-[#ff9aa7]">Pagamento ainda não configurado (NEXT_PUBLIC_MP_PUBLIC_KEY).</p>
+              ))}
+          </section>
+        </div>
+
+        <aside className="order-1 lg:sticky lg:top-[110px] lg:order-2">
+          <section className={panel} aria-labelledby="resumo-title">
+            <h2 id="resumo-title" className={h2}>Resumo do pedido</h2>
+            <div className="flex items-center gap-4 border-b border-line pb-[19px]">
+              <Image src="/img/caderno-real.jpg" alt="Caderno PenseiAzul oficial" width={82} height={99} className="h-20 w-[66px] rounded-[7px] object-cover md:h-[99px] md:w-[82px]" />
+              <div>
+                <strong className="block text-sm leading-[1.4]">Caderno PenseiAzul<br />Edição 001</strong>
+                <p className="mt-1 text-xs leading-[1.5] text-[#aab2c6]">
+                  {notebooksLabel(kit.notebooks)} · {pensLabel(kit.pens)} de brinde
+                </p>
+              </div>
+            </div>
+            <dl className="pt-3 text-[13px] text-[#b7c0d5]">
+              <div className="my-[13px] flex justify-between gap-3"><dt>Subtotal</dt><dd className="font-bold text-white">{formatBRL(kit.totalCents)}</dd></div>
+              <div className="my-[13px] flex justify-between gap-3"><dt>Canetas de brinde</dt><dd className="font-bold text-white">{kit.pens} grátis</dd></div>
+              <div className="my-[13px] flex justify-between gap-3"><dt>Frete</dt><dd className="font-bold text-white">{shipping ? formatBRL(shipping.priceCents) : "A calcular"}</dd></div>
+              <div className="mt-[19px] flex items-baseline justify-between gap-3 border-t border-line pt-5 text-base font-extrabold text-white">
+                <dt>{shipping ? "Total" : "Total, sem frete"}</dt>
+                <dd className="text-[26px]">{formatBRL(total)}</dd>
+              </div>
+            </dl>
+            {cta("hidden lg:block")}
+          </section>
+        </aside>
+      </div>
+      {toast.node}
+    </main>
   );
 }

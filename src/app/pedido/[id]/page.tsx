@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 import { formatBRL } from "@/lib/format";
 import { PaymentStatusLoader } from "@/components/PaymentStatusLoader";
+import { KitProvider } from "@/components/KitProvider";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { parseKit } from "@/lib/kits";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Seu pedido | Pensei Azul", robots: { index: false } };
@@ -9,7 +12,7 @@ export const metadata = { title: "Seu pedido | Pensei Azul", robots: { index: fa
 const statusText: Record<Order["status"], string> = {
   awaiting_payment: "Aguardando pagamento",
   pending_payment: "Pagamento em processamento",
-  paid: "Pagamento aprovado! Estamos preparando seu envio.",
+  paid: "Pagamento aprovado! Seu caderno azul já está sendo preparado.",
   cancelled: "Pagamento não aprovado",
   refunded: "Pagamento estornado",
 };
@@ -20,7 +23,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
   const { data: order } = await db()
     .from(ORDERS)
-    .select("id,status,items,subtotal_cents,shipping_cents,total_cents,shipping_service_name,shipping_days,mp_payment_id,tracking_code")
+    .select("id,kit,status,items,subtotal_cents,shipping_cents,total_cents,shipping_service_name,shipping_days,mp_payment_id,tracking_code")
     .eq("id", id)
     .maybeSingle<Order>();
   if (!order) notFound();
@@ -28,31 +31,37 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const publicKey = process.env.NEXT_PUBLIC_MP_PUBLIC_KEY ?? "";
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <p className="text-sm text-slate-500">Pedido {order.id.slice(0, 8).toUpperCase()}</p>
+    <KitProvider initialKit={parseKit(order.kit)}>
+    <SiteHeader />
+    <main className="mx-auto max-w-xl space-y-5 px-[17px] py-10">
+      <div className="rounded-[15px] border border-white/12 bg-panel p-5">
+        <p className="text-[10px] tracking-[3px] text-[#bdc8f5]">Pedido {order.id.slice(0, 8).toUpperCase()}</p>
         <h1 className="mt-1 text-xl font-bold">{statusText[order.status]}</h1>
         {order.tracking_code && <p className="mt-2 text-sm">Código de rastreio: <strong>{order.tracking_code}</strong></p>}
       </div>
 
       {order.mp_payment_id && order.status !== "paid" && publicKey && (
-        <PaymentStatusLoader publicKey={publicKey} paymentId={order.mp_payment_id} />
+        <div className="overflow-hidden rounded-[15px]">
+          <PaymentStatusLoader publicKey={publicKey} paymentId={order.mp_payment_id} />
+        </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 text-sm">
+      <div className="rounded-[15px] border border-white/12 bg-panel p-5 text-sm">
         <ul className="space-y-1">
           {order.items.map((i) => (
             <li key={i.productId} className="flex justify-between">
               <span>{i.quantity}× {i.name}</span>
-              <span>{formatBRL(i.unitCents * i.quantity)}</span>
+              <span>{i.unitCents ? formatBRL(i.unitCents * i.quantity) : "grátis"}</span>
             </li>
           ))}
         </ul>
-        <dl className="mt-3 space-y-1 border-t pt-3">
+        <dl className="mt-3 space-y-1 border-t border-line pt-3">
           <div className="flex justify-between"><dt>Frete ({order.shipping_service_name})</dt><dd>{formatBRL(order.shipping_cents)}</dd></div>
           <div className="flex justify-between font-bold"><dt>Total</dt><dd>{formatBRL(order.total_cents)}</dd></div>
         </dl>
       </div>
-    </div>
+    </main>
+    <SiteFooter />
+    </KitProvider>
   );
 }

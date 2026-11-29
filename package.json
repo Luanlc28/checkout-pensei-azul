@@ -11,6 +11,7 @@
   "dependencies": {
     "@mercadopago/sdk-react": "1.2.0",
     "@supabase/supabase-js": "2.119.2",
+    "framer-motion": "^14.14.0",
     "mercadopago": "3.6.2",
     "next": "15.5.29",
     "react": "19.3.1",

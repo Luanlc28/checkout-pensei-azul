@@ -53,6 +53,9 @@ export type Order = {
   label_url: string | null;
   tracking_code: string | null;
   label_error: string | null;
+  kit: number | null;
+  stock_taken: boolean;
+  stock_issue: boolean;
 };
 
 export const ORDERS = "pa_orders";
