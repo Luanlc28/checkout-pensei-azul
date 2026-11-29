@@ -381,13 +381,13 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
             <div className="flex items-center gap-4 border-b border-line pb-[19px]">
               <NotebookStack
                 count={kit.notebooks}
-                src="/img/caderno-real.jpg"
+                src="/img/caderno-recorte.png"
                 alt="Caderno PenseiAzul oficial"
-                width={82}
-                height={99}
-                sizes="82px"
-                className="h-[92px] w-[96px] shrink-0 md:h-[110px] md:w-[110px]"
-                imgClassName="h-20 w-[66px] rounded-[7px] object-cover shadow-[0_8px_20px_#0008] md:h-[99px] md:w-[82px]"
+                width={1050}
+                height={1474}
+                sizes="80px"
+                className="h-[104px] w-[104px] shrink-0 md:h-[124px] md:w-[124px]"
+                imgClassName="h-[82px] w-auto drop-shadow-[0_10px_16px_#000c] md:h-[100px]"
               />
               <div>
                 <strong className="block text-sm leading-[1.4]">Caderno PenseiAzul<br />Edição 001</strong>
