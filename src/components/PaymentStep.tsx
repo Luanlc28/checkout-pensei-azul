@@ -68,7 +68,12 @@ export default function PaymentStep({ publicKey, orderId, totalCents, email, onP
             rules: { ".Input": { border: "1px solid #303a59" }, ".Tab": { border: "1px solid #303a59", backgroundColor: "#0d122b" } },
           },
         });
-        const pe = elements.create("payment", { defaultValues: { billingDetails: { email } }, layout: "tabs" });
+        const pe = elements.create("payment", {
+          defaultValues: { billingDetails: { email } },
+          // Lista vertical (como a demo da Stripe): no celular as abas escondiam carteiras como o Apple Pay.
+          layout: { type: "accordion", defaultCollapsed: false, radios: true, spacedAccordionItems: true },
+          wallets: { applePay: "auto", googlePay: "auto" },
+        });
         pe.on("ready", () => setReady(true));
         pe.mount(mountRef.current);
         element = pe;
