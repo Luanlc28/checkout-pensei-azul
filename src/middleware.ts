@@ -1,7 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Protege o painel /admin com usuário e senha (ADMIN_USER / ADMIN_PASSWORD). */
+/**
+ * 1) Em produção, quem entra por um endereço de deploy da Vercel (…-lc28.vercel.app) é levado ao
+ *    domínio oficial — o Apple Pay só funciona nos domínios cadastrados na Stripe.
+ * 2) Protege o painel /admin com usuário e senha (ADMIN_USER / ADMIN_PASSWORD).
+ */
 export function middleware(req: NextRequest) {
+  const official = process.env.VERCEL_PROJECT_PRODUCTION_URL; // ex.: checkout-pensei-azul.vercel.app
+  const host = req.headers.get("host");
+  if (process.env.VERCEL_ENV === "production" && official && host && host !== official) {
+    const url = req.nextUrl.clone();
+    url.protocol = "https";
+    url.host = official;
+    url.port = "";
+    return NextResponse.redirect(url, 308);
+  }
+
+  if (!req.nextUrl.pathname.startsWith("/admin")) return NextResponse.next();
+
   const user = process.env.ADMIN_USER;
   const pass = process.env.ADMIN_PASSWORD;
   if (!user || !pass) return new NextResponse("Painel desativado: configure ADMIN_USER e ADMIN_PASSWORD", { status: 503 });
@@ -17,4 +33,5 @@ export function middleware(req: NextRequest) {
   });
 }
 
-export const config = { matcher: ["/admin/:path*"] };
+// Páginas (não APIs, nem arquivos estáticos): webhooks e chamadas internas não são redirecionados.
+export const config = { matcher: ["/((?!api/|_next/|.*\\..*).*)"] };
