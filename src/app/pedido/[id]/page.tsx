@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 import { formatBRL } from "@/lib/format";
-import { PaymentStatusLoader } from "@/components/PaymentStatusLoader";
 import { KitProvider } from "@/components/KitProvider";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { parseKit } from "@/lib/kits";
@@ -28,8 +27,6 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     .maybeSingle<Order>();
   if (!order) notFound();
 
-  const publicKey = process.env.NEXT_PUBLIC_MP_PUBLIC_KEY ?? "";
-
   return (
     <KitProvider initialKit={parseKit(order.kit)}>
     <SiteHeader />
@@ -45,10 +42,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         {order.tracking_code && <p className="mt-2 text-sm">Código de rastreio: <strong>{order.tracking_code}</strong></p>}
       </div>
 
-      {order.mp_payment_id && order.status !== "paid" && publicKey && (
-        <div className="overflow-hidden rounded-[15px]">
-          <PaymentStatusLoader publicKey={publicKey} paymentId={order.mp_payment_id} />
-        </div>
+      {(order.status === "pending_payment" || order.status === "awaiting_payment") && (
+        <>
+          {/* Recarrega até o webhook da Stripe confirmar o pagamento. */}
+          <meta httpEquiv="refresh" content="6" />
+          <p className="rounded-[15px] border border-white/12 bg-panel p-4 text-xs text-sub">
+            Assim que a Stripe confirmar o pagamento, esta página atualiza sozinha.
+          </p>
+        </>
       )}
 
       <div className="rounded-[15px] border border-white/12 bg-panel p-5 text-sm">
