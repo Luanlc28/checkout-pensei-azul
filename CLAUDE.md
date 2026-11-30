@@ -14,7 +14,7 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
   - "Luanlc28's Project" (ref `eiczybigaqyilmhdyley`, EUA) — tem outros sistemas do dono e uma
     cópia antiga das tabelas `pa_*`. Confirmar na Vercel qual está conectado antes de mexer;
     as migrações foram aplicadas nos dois. Não apagar as `pa_*` antigas sem o dono autorizar.
-- **Mercado Pago** — Payment Brick (Pix, crédito, débito) dentro do site. Credenciais ainda não existem.
+- **Stripe** — Payment Element (cartão, Pix, Apple/Google Pay) dentro do site, via API REST (sem SDK npm). O id do PaymentIntent fica nas colunas antigas `mp_payment_id`/`mp_status`.
 - **Melhor Envio** — cotação de frete (Correios PAC/SEDEX) e compra de etiqueta com saldo pré-pago.
   Token ainda não existe; sem token o frete usa valores de TESTE (em produção só com `MODO_TESTE=true`).
 - **CRM** — projeto Lovable **"Penseiazul"** (id `327ec530-8065-4dc1-9f52-474066f31d16`, workspace
@@ -40,9 +40,9 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 2. Abertura VIP (`VipIntro.tsx`): capa do caderno → pessoa vira a página → caneta escreve
    "Boas-vindas! … E isso é só o começo." em folha azul `#021EE4` com escrita branca (igual ao
    caderno real) → cortina sobe. Uma vez por sessão (`sessionStorage pa_vip`).
-3. `POST /api/frete/cotar` → `POST /api/pedidos` (cria pedido `pa_orders`) → Payment Brick →
-   `POST /api/pagamentos`.
-4. `POST /api/webhooks/mercadopago` (assinatura `x-signature`; sempre reconsulta o pagamento) →
+3. `POST /api/frete/cotar` → `POST /api/pedidos` (cria pedido `pa_orders`) → `POST /api/pagamentos`
+   (cria PaymentIntent, devolve client_secret) → Payment Element.
+4. `POST /api/webhooks/stripe` (assinatura `Stripe-Signature`; sempre reconsulta o PaymentIntent) →
    pago: número de Fundador, envio ao CRM, baixa de estoque, compra da etiqueta.
 5. `/pedido/[id]` mostra status/Pix; `/admin` (Basic Auth `ADMIN_USER`/`ADMIN_PASSWORD`) lista
    pedidos, etiquetas, Fundadores (download SVG da assinatura), estoque e caixas.
@@ -72,9 +72,9 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 
 ## Pendências (em 30/11/2026)
 
-1. **Mercado Pago**: Public Key (`NEXT_PUBLIC_MP_PUBLIC_KEY`) e Access Token (`MP_ACCESS_TOKEN`) de
-   teste → depois produção; webhook `https://<domínio>/api/webhooks/mercadopago` + `MP_WEBHOOK_SECRET`.
-   Para Pix real, a conta precisa de chave Pix.
+1. **Stripe**: hoje com chaves de TESTE. Para vender: chaves live (`pk_live_`/`sk_live_`), webhook live
+   `https://<domínio>/api/webhooks/stripe` + `STRIPE_WEBHOOK_SECRET`, e domínios de forma de pagamento
+   (Apple Pay) cadastrados também no modo live.
 2. **CRM**: aceitar e publicar o rascunho no Lovable; criar o mesmo segredo em `CHECKOUT_SYNC_SECRET`
    (Lovable) e `CRM_SYNC_SECRET` (Vercel, ainda não existe); conferir `CRM_SYNC_URL`; redeploy.
    Opcional: guardar "Fundador #N" no CRM (o checkout já envia `founder_number`).

@@ -400,7 +400,7 @@ export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: 
                   onPaid={() => router.push(`/pedido/${order.orderId}`)}
                 />
               ) : (
-                <p className="text-xs text-[#ff9aa7]">Pagamento ainda não configurado (NEXT_PUBLIC_MP_PUBLIC_KEY).</p>
+                <p className="text-xs text-[#ff9aa7]">Pagamento ainda não configurado (NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY).</p>
               ))}
           </section>
         </div>

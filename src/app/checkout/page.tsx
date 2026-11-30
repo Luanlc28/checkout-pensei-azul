@@ -22,7 +22,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       />
       <VipIntro />
       <SiteHeader />
-      <CheckoutClient publicKey={process.env.NEXT_PUBLIC_MP_PUBLIC_KEY ?? ""} stock={stock} foundersLeft={founders} />
+      <CheckoutClient publicKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""} stock={stock} foundersLeft={founders} />
       <SiteFooter />
     </KitProvider>
   );
