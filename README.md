@@ -4,7 +4,7 @@ Página de venda + checkout do Caderno PenseiAzul Edição 001 (Next.js na Verce
 
 Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 79,79 · 2 cadernos + 2 canetas R$ 139,38 · 3 cadernos + 5 canetas R$ 178,77. Canetas são brinde.
 
-- **Pagamento:** Mercado Pago Payment Brick (Pix, cartão de crédito e débito), dentro do site.
+- **Pagamento:** Stripe Payment Element (cartão e Pix, conforme ativados no painel da Stripe), dentro do site.
 - **Frete:** calculado pelo CEP via Melhor Envio (Correios PAC e SEDEX).
 - **Etiqueta:** quando o pagamento é aprovado, o webhook compra a etiqueta com o saldo do Melhor Envio e ela aparece pronta para imprimir em `/admin`.
 - **Pedidos e estoque:** Supabase, tabelas `pa_orders` e `pa_inventory` (`supabase/migrations/`).
@@ -30,8 +30,8 @@ A origem do cliente (`utm_*` da URL) é guardada no navegador e vai junto com o 
 2. No checkout pode trocar de kit (cartões de upgrade + animação até o carrinho). Trocar o kit limpa o frete.
 3. Digita o CEP: endereço é preenchido (ViaCEP) e o frete é cotado (`POST /api/frete/cotar`).
 4. "Continuar para pagamento" cria o pedido (`POST /api/pedidos`). Preço e frete são recalculados no servidor.
-5. Payment Brick envia o pagamento (`POST /api/pagamentos`). O valor cobrado vem do pedido salvo.
-6. Mercado Pago chama `POST /api/webhooks/mercadopago`. O servidor confere o pagamento direto na API do Mercado Pago, marca o pedido como pago, baixa o estoque e gera a etiqueta.
+5. `POST /api/pagamentos` cria o PaymentIntent da Stripe com o valor do pedido salvo; o Payment Element cobra no próprio checkout.
+6. Stripe chama `POST /api/webhooks/stripe`. O servidor confere o PaymentIntent direto na API da Stripe, marca o pedido como pago, baixa o estoque e gera a etiqueta.
 7. Em `/admin` você vê os pedidos e imprime as etiquetas.
 
 ## Rodar localmente
@@ -51,5 +51,5 @@ Sem `MELHOR_ENVIO_TOKEN`, o frete usa valores de teste (fora de produção).
 - Fonte: títulos e preços usam Fredoka (arredondada, próxima da Penseiazul Typeface). Quando existir o arquivo da fonte oficial, trocar `--font-display` em `src/app/globals.css`.
 - Logos em PNG (fundo transparente e fundo azul) ficam na pasta `brand/`.
 - Cadastrar as variáveis do `.env.example` na Vercel.
-- No Mercado Pago, cadastrar o webhook `https://SEU-DOMINIO/api/webhooks/mercadopago` (evento Pagamentos) e copiar a assinatura secreta para `MP_WEBHOOK_SECRET`.
+- Na Stripe, ativar Pix e cartão em Configurações > Formas de pagamento, cadastrar o webhook `https://SEU-DOMINIO/api/webhooks/stripe` (eventos `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.canceled`, `charge.refunded`) e copiar o segredo para `STRIPE_WEBHOOK_SECRET`.
 - No Melhor Envio, gerar o token com permissões de cotação, carrinho, compra, geração e impressão de etiquetas, e manter saldo na carteira.
