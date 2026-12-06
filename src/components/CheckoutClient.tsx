@@ -343,6 +343,29 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
 
           <section className={panel} aria-labelledby="dados-title">
             <h2 id="dados-title" className={h2}>03. Seus dados</h2>
+            {/* Cartão-convite: o nome aparece enquanto a pessoa digita. */}
+            <div
+              aria-hidden="true"
+              className="relative mx-auto mb-5 flex aspect-[1.6/1] w-full max-w-[340px] flex-col justify-between overflow-hidden rounded-[16px] bg-[linear-gradient(135deg,#2a4bff_0%,#0738fa_45%,#041fa8_100%)] p-[18px] text-white shadow-[0_24px_50px_-18px_#0738fab3]"
+            >
+              <span className="pointer-events-none absolute -left-10 -top-16 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
+              <div className="relative flex items-start justify-between">
+                <Image src="/img/logo-penseiazul.png" alt="" width={2094} height={557} sizes="96px" className="h-auto w-[92px]" />
+                <span className="text-[9px] font-bold tracking-[2.5px] text-white/85">CONVITE · 001</span>
+              </div>
+              <div className="relative flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-[8px] font-bold tracking-[2px] text-white/60">TITULAR</span>
+                  <span className="mt-1 block truncate text-[15px] font-extrabold tracking-[1.5px]">
+                    {form.name.trim() ? form.name.trim().toUpperCase() : "SEU NOME"}
+                  </span>
+                </div>
+                <div className="shrink-0 text-right">
+                  <span className="block text-[8px] font-bold tracking-[2px] text-white/60">ACESSO</span>
+                  <span className="mt-1 block text-[13px] font-extrabold tracking-[1.5px]">ANTECIPADO</span>
+                </div>
+              </div>
+            </div>
             <div className="grid grid-cols-2 gap-2.5 md:gap-3">
               {field("name", "Nome completo", { autoComplete: "name", placeholder: "Seu nome completo" }, undefined, true)}
               {field("email", "E-mail", { type: "email", autoComplete: "email", placeholder: "voce@email.com" })}
