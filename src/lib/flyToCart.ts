@@ -26,7 +26,7 @@ export function flyToCart(origin: HTMLElement | null, count = 1) {
     const lift = Math.min(160, Math.abs(dy) * 0.35 + 60);
 
     const img = document.createElement("img");
-    img.src = "/img/caderno-real.jpg";
+    img.src = "/img/caderno-espiral.png";
     img.alt = "";
     img.setAttribute("aria-hidden", "true");
     Object.assign(img.style, {

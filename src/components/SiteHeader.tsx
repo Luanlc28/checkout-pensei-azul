@@ -24,7 +24,7 @@ export function SiteHeader() {
           >
             <Image
               id="cart-thumb"
-              src="/img/caderno-real.jpg"
+              src="/img/caderno-espiral.png"
               alt=""
               width={27}
               height={31}
