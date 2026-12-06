@@ -230,7 +230,7 @@ export function VipIntro() {
               onPointerCancel={onPointerUp}
             >
               <div className="vip-cover-front">
-                <Image src="/img/caderno-capa.png" alt="Capa do caderno PenseiAzul" fill sizes="300px" priority draggable={false} />
+                <Image src="/img/caderno-espiral.png" alt="Capa do caderno PenseiAzul" fill sizes="300px" priority draggable={false} />
                 <span className="vip-shine" aria-hidden />
               </div>
               <div className="vip-cover-back" aria-hidden>

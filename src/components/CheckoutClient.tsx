@@ -407,10 +407,10 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
             <div className="flex items-center gap-4 border-b border-line pb-[19px]">
               <NotebookStack
                 count={kit.notebooks}
-                src="/img/caderno-capa.png"
+                src="/img/caderno-espiral.png"
                 alt="Caderno PenseiAzul oficial"
-                width={1050}
-                height={1474}
+                width={1500}
+                height={2106}
                 sizes="80px"
                 className="h-[104px] w-[104px] shrink-0 md:h-[124px] md:w-[124px]"
                 imgClassName="h-[82px] w-auto drop-shadow-[0_10px_16px_#000c] md:h-[100px]"
