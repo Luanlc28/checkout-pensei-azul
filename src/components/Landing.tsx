@@ -62,7 +62,13 @@ export function Landing({ stock }: { stock: number | null }) {
           </p>
           <button
             type="button"
-            onClick={() => router.push(`/checkout?kit=${kit.id}`)}
+            onClick={() => {
+              // Quem vem da vitrine já viu o caderno: não mostra a abertura no checkout.
+              try {
+                localStorage.setItem("pa_vip", "1");
+              } catch {}
+              router.push(`/checkout?kit=${kit.id}`);
+            }}
             className="pressable cta mt-[21px] flex min-h-14 w-full items-center justify-center gap-[15px] rounded-[9px] border border-[#2453ff] bg-electric text-[13px] font-extrabold uppercase tracking-[1px]"
           >
             GARANTIR MEU CADERNO <span aria-hidden>↗</span>
