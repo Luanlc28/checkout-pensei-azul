@@ -169,7 +169,7 @@ export function VipIntro() {
       data-phase={phase}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="vip-title"
+      aria-label="Abertura PenseiAzul"
       onKeyDown={(e) => e.key === "Escape" && finish(true)}
       onClick={() => phase === "open" && leave()}
     >
@@ -186,9 +186,6 @@ export function VipIntro() {
 
       <div className="vip-content">
         <p className="vip-eyebrow">PENSEIAZUL · DROP 001</p>
-        <h2 id="vip-title" className="vip-title font-display">
-          Seu acesso <span className="text-accent">VIP</span>
-        </h2>
 
         <div className="vip-stage">
           <div className="vip-book">
