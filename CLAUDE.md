@@ -22,8 +22,9 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 
 ## Regras de negócio fixas (não mudar sem o dono pedir)
 
-- Kits (`src/lib/kits.ts`): 1 caderno + 1 caneta **R$ 79,79** · 2 + 2 canetas **R$ 69,69/un = R$ 139,38**
-  · 3 + 5 canetas **R$ 59,59/un = R$ 178,77** ("MELHOR VALOR"). Canetas são brinde, nunca cobradas.
+- Kits (`src/lib/kits.ts`): 1 caderno + 1 caneta **R$ 68,68** · 2 + 2 canetas **R$ 63,63/un = R$ 127,26**
+  · 3 + 3 canetas **R$ 58,58/un = R$ 175,74** ("MELHOR VALOR"). Uma caneta por caderno, sem custo extra.
+  Nos cartões de kit aparece só o preço por caderno; o total aparece no resumo do pedido.
   Sem descontos extras. Preço e frete são sempre recalculados no servidor.
 - Trocar de kit limpa a cotação de frete (peso/caixa mudam).
 - **Edição Fundador**: os 50 primeiros **pagamentos aprovados** recebem número #1–#50

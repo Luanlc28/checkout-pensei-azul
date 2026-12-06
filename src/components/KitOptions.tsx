@@ -69,8 +69,8 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
               </span>
             </span>
             <span className="whitespace-nowrap text-right">
-              <strong className="font-display text-[18px] font-semibold md:text-[22px]">{formatBRL(k.totalCents)}</strong>
-              <small className="mt-1 block text-[10px] text-[#aab4d3]">{formatBRL(k.unitCents)} por caderno</small>
+              <strong className="font-display text-[18px] font-semibold md:text-[22px]">{formatBRL(k.unitCents)}</strong>
+              <small className="mt-1 block text-[10px] text-[#aab4d3]">por caderno</small>
             </span>
           </button>
         );
