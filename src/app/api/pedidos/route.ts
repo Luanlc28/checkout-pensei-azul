@@ -39,7 +39,7 @@ export async function POST(req: Request) {
         address,
         items: [
           { productId: SKU, name: PRODUCT_NAME, quantity: kit.notebooks, unitCents: kit.unitCents },
-          { productId: "caneta-branca", name: "Caneta branca (brinde)", quantity: kit.pens, unitCents: 0 },
+          { productId: "caneta-branca", name: "Caneta branca", quantity: kit.pens, unitCents: 0 },
         ],
         subtotal_cents: kit.totalCents,
         shipping_cents: shipping.priceCents,

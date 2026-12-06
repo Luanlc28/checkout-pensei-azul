@@ -64,7 +64,7 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
                   {k.notebooks} {k.notebooks > 1 ? "CADERNOS" : "CADERNO"} + {k.pens} {k.pens > 1 ? "CANETAS" : "CANETA"}
                 </span>
                 <span className="mt-1.5 block text-[10px] text-[#b4b9ce] md:text-[11px]">
-                  {soldOut ? "Esgotado" : `${k.pens} ${k.pens > 1 ? "canetas brancas grátis" : "caneta branca grátis"}`}
+                  {soldOut ? "Esgotado" : `${k.pens} ${k.pens > 1 ? "canetas brancas" : "caneta branca"} no kit`}
                 </span>
               </span>
             </span>

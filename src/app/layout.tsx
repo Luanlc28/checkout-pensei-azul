@@ -6,7 +6,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "PenseiAzul · Edição 001",
-  description: "Caderno PenseiAzul Edição 001, com canetas brancas de brinde.",
+  description: "Caderno PenseiAzul Edição 001, com canetas brancas.",
 };
 
 export const viewport: Viewport = { themeColor: "#050719" };

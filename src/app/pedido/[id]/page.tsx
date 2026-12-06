@@ -36,7 +36,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <h1 className="mt-1 text-xl font-bold">{statusText[order.status]}</h1>
         {order.founder_number && (
           <p className="mt-3 inline-block rounded-[4px] bg-tag px-3 py-1.5 text-xs font-extrabold tracking-[1.5px] text-[#132d8a]">
-            FUNDADOR #{order.founder_number} · SUA ASSINATURA VAI NA CAPA
+            FUNDADOR #{order.founder_number}
           </p>
         )}
         {order.tracking_code && <p className="mt-2 text-sm">Código de rastreio: <strong>{order.tracking_code}</strong></p>}
@@ -57,7 +57,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {order.items.map((i) => (
             <li key={i.productId} className="flex justify-between">
               <span>{i.quantity}× {i.name}</span>
-              <span>{i.unitCents ? formatBRL(i.unitCents * i.quantity) : "grátis"}</span>
+              <span>{i.unitCents ? formatBRL(i.unitCents * i.quantity) : "incluída"}</span>
             </li>
           ))}
         </ul>
