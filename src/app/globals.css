@@ -228,12 +228,16 @@ html[data-vip="seen"] .vip-intro {
 .vip-intro[data-phase="leaving"] .vip-book {
   transform: translateX(48%);
 }
-/* No celular, centraliza a página escrita (o verso azul aparece ao lado). */
+/* No celular, diminui o caderno aberto para as duas páginas caberem inteiras na tela.
+   Mesma lista de funções (translateX + scale) nos dois estados, por causa do Safari. */
 @media (max-width: 640px) {
+  .vip-book {
+    transform: translateX(0) scale(1);
+  }
   .vip-intro[data-phase="opening"] .vip-book,
   .vip-intro[data-phase="open"] .vip-book,
   .vip-intro[data-phase="leaving"] .vip-book {
-    transform: translateX(12%);
+    transform: translateX(36%) scale(0.72);
   }
 }
 
