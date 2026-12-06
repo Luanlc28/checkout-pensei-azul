@@ -40,7 +40,7 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 1. `/` vitrine → escolhe kit → `/checkout?kit=N` (kit na URL + localStorage; UTMs guardadas).
 2. Abertura VIP (`VipIntro.tsx`): capa do caderno → pessoa vira a página → caneta escreve
    "Boas-vindas! … E isso é só o começo." em folha azul `#021EE4` com escrita branca (igual ao
-   caderno real) → cortina sobe. Uma vez por aparelho (`localStorage pa_vip`).
+   caderno real) → cortina sobe. Aparece na primeira visita do aparelho, na vitrine ou no checkout (`localStorage pa_vip`).
 3. `POST /api/frete/cotar` → `POST /api/pedidos` (cria pedido `pa_orders`) → `POST /api/pagamentos`
    (cria PaymentIntent, devolve client_secret) → Payment Element.
 4. `POST /api/webhooks/stripe` (assinatura `Stripe-Signature`; sempre reconsulta o PaymentIntent) →

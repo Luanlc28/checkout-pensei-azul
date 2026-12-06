@@ -18,6 +18,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ options });
   } catch (e) {
     console.error("Erro ao cotar frete", e);
+    // CEP que não existe na base dos Correios: avisa o cliente em vez de pedir para tentar de novo.
+    if (e instanceof Error && / 422: /.test(e.message) && /postal_code|cep/i.test(e.message)) {
+      return NextResponse.json({ error: "CEP não encontrado nos Correios. Confira o número e tente de novo." }, { status: 400 });
+    }
     return NextResponse.json({ error: "Não foi possível calcular o frete agora. Tente de novo em instantes." }, { status: 502 });
   }
 }
