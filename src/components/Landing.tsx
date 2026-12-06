@@ -29,7 +29,7 @@ export function Landing({ stock }: { stock: number | null }) {
         <div className="relative grid min-h-[420px] w-full place-items-center overflow-hidden rounded-2xl bg-[radial-gradient(ellipse_at_center,#0b1b72_0,#070b29_44%,#050719_74%)] md:min-h-[565px]">
           <NotebookStack
             count={kit.notebooks}
-            src="/img/caderno-recorte.png"
+            src="/img/caderno-capa.png"
             alt="Caderno PenseiAzul azul com caneta branca"
             width={1050}
             height={1474}

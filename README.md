@@ -2,7 +2,7 @@
 
 Página de venda + checkout do Caderno PenseiAzul Edição 001 (Next.js na Vercel).
 
-Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 79,79 · 2 cadernos + 2 canetas R$ 139,38 · 3 cadernos + 5 canetas R$ 178,77. Canetas são brinde.
+Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 68,68 · 2 cadernos + 2 canetas R$ 63,63/un (R$ 127,26) · 3 cadernos + 3 canetas R$ 58,58/un (R$ 175,74). Uma caneta por caderno.
 
 - **Pagamento:** Stripe Payment Element (cartão e Pix, conforme ativados no painel da Stripe), dentro do site.
 - **Frete:** calculado pelo CEP via Melhor Envio (Correios PAC e SEDEX).

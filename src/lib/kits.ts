@@ -1,4 +1,4 @@
-// Regras fixas do Drop 001. Preços em centavos. As canetas são brinde: nunca entram no preço.
+// Regras fixas do Drop 001. Preços em centavos. Uma caneta por caderno; as canetas não entram no preço.
 export const SKU = "caderno-001";
 export const PRODUCT_NAME = "Caderno PenseiAzul Edição 001";
 
@@ -14,9 +14,9 @@ export type Kit = {
 };
 
 export const KITS: readonly Kit[] = [
-  { id: 1, notebooks: 1, pens: 1, unitCents: 7979, totalCents: 7979 },
-  { id: 2, notebooks: 2, pens: 2, unitCents: 6969, totalCents: 13938, tag: "ECONOMIZE POR CADERNO" },
-  { id: 3, notebooks: 3, pens: 5, unitCents: 5959, totalCents: 17877, tag: "MELHOR VALOR" },
+  { id: 1, notebooks: 1, pens: 1, unitCents: 6868, totalCents: 6868 },
+  { id: 2, notebooks: 2, pens: 2, unitCents: 6363, totalCents: 12726, tag: "ECONOMIZE POR CADERNO" },
+  { id: 3, notebooks: 3, pens: 3, unitCents: 5858, totalCents: 17574, tag: "MELHOR VALOR" },
 ];
 
 export function getKit(id: KitId): Kit {

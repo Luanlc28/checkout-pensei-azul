@@ -268,7 +268,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
                 ))}
               </div>
             ) : (
-              <p className="mt-4 text-[11px] leading-[1.6] text-[#929cb7]">✓ Você escolheu o kit com o menor preço por caderno com 5 canetas.</p>
+              <p className="mt-4 text-[11px] leading-[1.6] text-[#929cb7]">✓ Você escolheu o kit com o menor preço por caderno com uma caneta por caderno.</p>
             )}
           </section>
 
@@ -356,9 +356,11 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
               <div className="relative flex items-end justify-between gap-3">
                 <div className="min-w-0">
                   <span className="block text-[8px] font-bold tracking-[2px] text-white/60">TITULAR</span>
-                  <span className="mt-1 block truncate text-[15px] font-extrabold tracking-[1.5px]">
-                    {form.name.trim() ? form.name.trim().toUpperCase() : "SEU NOME"}
-                  </span>
+                  {(() => {
+                    const n = form.name.trim().toUpperCase() || "SEU NOME";
+                    const size = n.length <= 16 ? "text-[15px]" : n.length <= 24 ? "text-[12.5px]" : n.length <= 34 ? "text-[11px]" : "text-[9.5px]";
+                    return <span className={`mt-1 block break-words font-extrabold leading-[1.2] tracking-[1px] ${size}`}>{n}</span>;
+                  })()}
                 </div>
                 <div className="shrink-0 text-right">
                   <span className="block text-[8px] font-bold tracking-[2px] text-white/60">ACESSO</span>
@@ -405,7 +407,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
             <div className="flex items-center gap-4 border-b border-line pb-[19px]">
               <NotebookStack
                 count={kit.notebooks}
-                src="/img/caderno-recorte.png"
+                src="/img/caderno-capa.png"
                 alt="Caderno PenseiAzul oficial"
                 width={1050}
                 height={1474}

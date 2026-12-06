@@ -120,10 +120,32 @@ body {
   opacity: 1;
 }
 
+/* Capa que abre e revela as páginas (seção "O caderno de verdade"). */
+.reveal-book { perspective: 1600px; }
+.reveal-book-cover {
+  transform-origin: 18% 50%;
+  transform: rotateY(0deg) scale(1);
+  transition: transform 900ms var(--ease-in-out), opacity 500ms ease 450ms;
+}
+.reveal-book[data-opened="true"] .reveal-book-cover {
+  transform: rotateY(-75deg) scale(1.02);
+  opacity: 0;
+}
+.reveal-book-open {
+  transform: scale(0.94);
+  opacity: 0;
+  transition: transform 900ms var(--ease-out) 250ms, opacity 600ms ease 250ms;
+}
+.reveal-book[data-opened="true"] .reveal-book-open {
+  transform: scale(1);
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notebook-layer {
     transition: opacity 200ms ease;
   }
+  .reveal-book-cover, .reveal-book-open { transition: opacity 300ms ease; }
   .reveal,
   .reveal[data-shown="true"] {
     clip-path: inset(0 0 0 0 round 24px);
