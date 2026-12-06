@@ -407,7 +407,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
             <div className="flex items-center gap-4 border-b border-line pb-[19px]">
               <NotebookStack
                 count={kit.notebooks}
-                src="/img/caderno-recorte.png"
+                src="/img/caderno-capa.png"
                 alt="Caderno PenseiAzul oficial"
                 width={1050}
                 height={1474}
