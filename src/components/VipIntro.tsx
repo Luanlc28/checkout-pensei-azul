@@ -33,7 +33,7 @@ export function VipIntro() {
 
   useEffect(() => {
     try {
-      if (sessionStorage.getItem(KEY)) return setPhase("done");
+      if (localStorage.getItem(KEY)) return setPhase("done");
     } catch {}
     button.current?.focus();
   }, []);
@@ -63,7 +63,7 @@ export function VipIntro() {
   const finish = useCallback(
     (fast = false) => {
       try {
-        sessionStorage.setItem(KEY, "1");
+        localStorage.setItem(KEY, "1");
       } catch {}
       if (fast) {
         setPhase("leaving");
