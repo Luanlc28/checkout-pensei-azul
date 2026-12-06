@@ -48,16 +48,16 @@ export function Landing({ stock }: { stock: number | null }) {
             <br />
             <span className="text-accent">PENSEIAZUL.</span>
           </h1>
-          <div className="text-[11px] tracking-[4px] text-[#aeb0c2] md:text-sm">CANETAS BRANCAS DE BRINDE</div>
+          <div className="text-[11px] tracking-[4px] text-[#aeb0c2] md:text-sm">CANETAS BRANCAS NO KIT</div>
           <p className="mb-5 mt-3 max-w-[460px] text-xs leading-[1.8] text-sub md:mb-[30px] md:mt-[27px] md:text-[15px]">
-            O espaço para transformar pensamentos em ideias. O seu primeiro caderno azul, com canetas brancas de presente em todos os kits.
+            O espaço para transformar pensamentos em ideias. O seu primeiro caderno azul, com canetas brancas em todos os kits.
           </p>
 
           <h2 className="mb-3 mt-[22px] text-xs font-bold uppercase tracking-[3px] md:mb-[17px] md:mt-7">01 / ESCOLHA SEU KIT</h2>
           <KitOptions selected={kit.id} onSelect={selectKit} stock={stock} label="Escolha seu kit" />
 
           <p className="mt-3.5 text-xs leading-[1.6] text-[#aab3ca]">
-            ✦ Canetas incluídas gratuitamente em todos os kits.
+            ✦ Canetas brancas incluídas em todos os kits.
             <br />✦ Frete calculado no próximo passo.
           </p>
           <button

@@ -4,14 +4,13 @@ import { VipIntro } from "@/components/VipIntro";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { parseKit } from "@/lib/kits";
 import { availableNotebooks } from "@/lib/stock";
-import { foundersLeft } from "@/lib/founders";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Checkout · PenseiAzul" };
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
-  const [stock, founders] = await Promise.all([availableNotebooks(), foundersLeft()]);
+  const stock = await availableNotebooks();
   return (
     <KitProvider initialKit={parseKit(params.kit)}>
       {/* Quem já abriu o acesso nesta sessão não vê a abertura de novo (decidido antes de pintar a tela). */}
@@ -22,7 +21,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       />
       <VipIntro />
       <SiteHeader />
-      <CheckoutClient publicKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""} stock={stock} foundersLeft={founders} />
+      <CheckoutClient publicKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""} stock={stock} />
       <SiteFooter />
     </KitProvider>
   );

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { KitOptions } from "@/components/KitOptions";
 import { NotebookStack } from "@/components/NotebookStack";
-import { SignaturePad } from "@/components/SignaturePad";
 import { useKit } from "@/components/KitProvider";
 import { useToast } from "@/components/Toast";
 import { flyToCart } from "@/lib/flyToCart";
@@ -58,7 +57,7 @@ function validate(f: Form, cep: string): Partial<Record<keyof Form | "cep", stri
 const panel = "mb-[18px] rounded-[15px] border border-white/12 bg-panel p-[17px] md:p-6";
 const h2 = "font-display mb-[19px] text-[17px] font-semibold";
 
-export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: string; stock: number | null; foundersLeft: number | null }) {
+export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock: number | null }) {
   const router = useRouter();
   const { kit, setKit } = useKit();
   const toast = useToast();
@@ -75,8 +74,6 @@ export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: 
   const [order, setOrder] = useState<{ orderId: string; totalCents: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [signature, setSignature] = useState("");
-  const showFounders = foundersLeft !== null && foundersLeft > 0;
 
   const shipping = quote.options.find((o) => o.serviceId === serviceId) ?? null;
   const total = kit.totalCents + (shipping?.priceCents ?? 0);
@@ -164,7 +161,6 @@ export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: 
           kit: kit.id,
           serviceId: shipping.serviceId,
           utm: readUtm(),
-          signature: showFounders && signature ? signature : undefined,
           customer: { name: form.name, email: form.email, cpf: form.cpf, phone: form.phone },
           address: {
             cep,
@@ -255,7 +251,7 @@ export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: 
                 {KITS.filter((k) => k.id > kit.id && (stock === null || stock >= k.notebooks)).map((k) => (
                   <div key={k.id} className="my-[9px] flex items-center justify-between gap-2.5 rounded-[10px] border border-[#2c559b] bg-[#0b2141] px-3.5 py-[15px]">
                     <div>
-                      <strong className="text-[13px]">LEVE {k.notebooks} CADERNOS + {k.pens} CANETAS GRÁTIS</strong>
+                      <strong className="text-[13px]">LEVE {k.notebooks} CADERNOS + {k.pens} CANETAS</strong>
                       <p className="mt-[5px] text-[11px] text-[#b9c4e1]">
                         {formatBRL(k.unitCents)} por caderno · Você economiza {formatBRL((KITS[0].unitCents - k.unitCents) * k.notebooks)} em relação
                         ao preço unitário do kit de 1.
@@ -272,35 +268,10 @@ export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: 
                 ))}
               </div>
             ) : (
-              <p className="mt-4 text-[11px] leading-[1.6] text-[#929cb7]">✓ Você escolheu o kit com o menor preço por caderno e ganhou 5 canetas.</p>
+              <p className="mt-4 text-[11px] leading-[1.6] text-[#929cb7]">✓ Você escolheu o kit com o menor preço por caderno com 5 canetas.</p>
             )}
           </section>
 
-          {showFounders && (
-            <section
-              className="mb-[18px] rounded-[15px] border border-[#3d63ff] bg-[linear-gradient(160deg,#101b52_0,#0d122b_55%)] p-[17px] shadow-[0_0_0_1px_#3d63ff33,0_20px_50px_-20px_#0738fa66] md:p-6"
-              aria-labelledby="fundador-title"
-            >
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-[3px] bg-tag px-2 py-[5px] text-[9px] font-extrabold tracking-[1.2px] text-[#132d8a]">EDIÇÃO FUNDADOR · #1 A #50</span>
-                <span className="text-[11px] font-bold text-[#c2d0ff]" aria-live="polite">
-                  Restam {foundersLeft} de 50 vagas
-                </span>
-              </div>
-              <h2 id="fundador-title" className="font-display mb-2 mt-3 text-[19px] font-semibold">Assine o seu caderno</h2>
-              <p className="mb-4 text-[12px] leading-[1.7] text-[#b9c4e1]">
-                Os 50 primeiros pagamentos aprovados recebem o caderno com <strong className="text-white">a sua assinatura gravada na capa</strong>, como
-                recordação, e o número de Fundador da comunidade. O número é dado na ordem em que o pagamento é aprovado.
-              </p>
-              <SignaturePad
-                value={signature}
-                onChange={(v) => {
-                  setSignature(v);
-                  setOrder(null);
-                }}
-              />
-            </section>
-          )}
 
           <section className={panel} aria-labelledby="frete-title">
             <h2 id="frete-title" className={h2}>02. Calcule o frete</h2>
@@ -422,14 +393,13 @@ export function CheckoutClient({ publicKey, stock, foundersLeft }: { publicKey: 
               <div>
                 <strong className="block text-sm leading-[1.4]">Caderno PenseiAzul<br />Edição 001</strong>
                 <p className="mt-1 text-xs leading-[1.5] text-[#aab2c6]">
-                  {notebooksLabel(kit.notebooks)} · {pensLabel(kit.pens)} de brinde
+                  {notebooksLabel(kit.notebooks)} · {pensLabel(kit.pens)}
                 </p>
               </div>
             </div>
             <dl className="pt-3 text-[13px] text-[#b7c0d5]">
               <div className="my-[13px] flex justify-between gap-3"><dt>Subtotal</dt><dd className="font-bold text-white">{formatBRL(kit.totalCents)}</dd></div>
-              <div className="my-[13px] flex justify-between gap-3"><dt>Canetas de brinde</dt><dd className="font-bold text-white">{kit.pens} grátis</dd></div>
-              <div className="my-[13px] flex justify-between gap-3"><dt>Frete</dt><dd className="font-bold text-white">{shipping ? formatBRL(shipping.priceCents) : "A calcular"}</dd></div>
+                            <div className="my-[13px] flex justify-between gap-3"><dt>Frete</dt><dd className="font-bold text-white">{shipping ? formatBRL(shipping.priceCents) : "A calcular"}</dd></div>
               <div className="mt-[19px] flex items-baseline justify-between gap-3 border-t border-line pt-5 text-base font-extrabold text-white">
                 <dt>{shipping ? "Total" : "Total, sem frete"}</dt>
                 <dd className="font-display text-[28px] font-semibold">{formatBRL(total)}</dd>

@@ -57,7 +57,7 @@ export function VipIntro() {
   // Sai da tela (cortina sobe).
   const leave = useCallback(() => {
     setPhase((p) => (p === "open" || p === "opening" ? "leaving" : p));
-    later(() => setPhase("done"), 1000);
+    later(() => setPhase("done"), 700);
   }, []);
 
   const finish = useCallback(
@@ -67,11 +67,11 @@ export function VipIntro() {
       } catch {}
       if (fast) {
         setPhase("leaving");
-        later(() => setPhase("done"), reduceMotion() ? 300 : 1000);
+        later(() => setPhase("done"), reduceMotion() ? 300 : 700);
         return;
       }
       setPhase("opening");
-      later(() => setPhase("open"), 900);
+      later(() => setPhase("open"), 600);
     },
     [],
   );
@@ -86,7 +86,7 @@ export function VipIntro() {
 
     if (reduceMotion()) {
       lines.forEach((l) => (l.style.clipPath = "none"));
-      later(leave, 4000);
+      later(leave, 2500);
       return;
     }
 
@@ -101,7 +101,7 @@ export function VipIntro() {
         const x0 = r.left - box.left;
         const x1 = r.right - box.left;
         const y = r.bottom - box.top - r.height * 0.28;
-        const duration = Math.max(420, (line.textContent ?? "").length * 45);
+        const duration = Math.max(250, (line.textContent ?? "").length * 24);
         anims.push(
           line.animate([{ clipPath: "inset(-30% 100% -30% -5%)" }, { clipPath: "inset(-30% -5% -30% -5%)" }], {
             duration,
@@ -116,11 +116,11 @@ export function VipIntro() {
         anims.push(move);
         await move.finished.catch(() => undefined);
         // pequena pausa ao trocar de linha, como quem levanta a caneta
-        await new Promise((res) => later(() => res(null), 140));
+        await new Promise((res) => later(() => res(null), 70));
       }
       if (cancelled) return;
       penEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" });
-      later(leave, 2200);
+      later(leave, 1100);
     })();
     return () => {
       cancelled = true;
@@ -203,7 +203,7 @@ export function VipIntro() {
                 ))}
               </div>
               <p className="vip-page-kit">
-                {kit.notebooks} {kit.notebooks === 1 ? "caderno" : "cadernos"} + {kit.pens} {kit.pens === 1 ? "caneta" : "canetas"} de brinde
+                {kit.notebooks} {kit.notebooks === 1 ? "caderno" : "cadernos"} + {kit.pens} {kit.pens === 1 ? "caneta" : "canetas"}
               </p>
               {/* Caneta: a ponta fica no canto inferior esquerdo do desenho */}
               <div ref={pen} className="vip-pen" aria-hidden>

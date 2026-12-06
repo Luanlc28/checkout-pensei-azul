@@ -144,7 +144,7 @@ html[data-vip="seen"] .vip-intro {
   place-items: center;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 55%, #0b1b72 0, #070b29 45%, #050719 75%);
-  transition: transform 1s var(--ease-in-out), opacity 400ms ease;
+  transition: transform 700ms var(--ease-in-out), opacity 400ms ease;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -198,7 +198,7 @@ html[data-vip="seen"] .vip-intro {
   aspect-ratio: 1050 / 1474;
   transform-style: preserve-3d;
   filter: drop-shadow(0 34px 44px #000c);
-  transition: transform 900ms var(--ease-in-out);
+  transition: transform 600ms var(--ease-in-out);
 }
 /* Aberto, o caderno vira duas páginas: desliza para centralizar o par. */
 .vip-intro[data-phase="opening"] .vip-book,
@@ -291,7 +291,7 @@ html[data-vip="seen"] .vip-intro {
   letter-spacing: 0.4px;
   color: rgba(255, 255, 255, 0.6);
   opacity: 0;
-  transition: opacity 600ms ease 5.6s;
+  transition: opacity 600ms ease 3s;
 }
 .vip-intro[data-phase="open"] .vip-page-kit,
 .vip-intro[data-phase="leaving"] .vip-page-kit {
@@ -331,7 +331,7 @@ html[data-vip="seen"] .vip-intro {
   inset: 0;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform 900ms var(--ease-in-out);
+  transition: transform 600ms var(--ease-in-out);
   cursor: grab;
   touch-action: pan-y;
 }
