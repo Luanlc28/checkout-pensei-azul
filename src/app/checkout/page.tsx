@@ -16,7 +16,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       {/* Quem já abriu o acesso nesta sessão não vê a abertura de novo (decidido antes de pintar a tela). */}
       <script
         dangerouslySetInnerHTML={{
-          __html: "try{if(sessionStorage.getItem('pa_vip'))document.documentElement.dataset.vip='seen'}catch(e){}",
+          __html: "try{if(localStorage.getItem('pa_vip'))document.documentElement.dataset.vip='seen'}catch(e){}",
         }}
       />
       <VipIntro />
