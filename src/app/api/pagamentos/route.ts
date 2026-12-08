@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { stripeApi, type StripePaymentIntent } from "@/lib/stripe";
 import { db, ORDERS, type Order } from "@/lib/supabase";
+import { crmEnabled, crmReserveStock } from "@/lib/crm";
+import { SKU } from "@/lib/kits";
+
+/** Validade do QR code Pix: 30 minutos. */
+const PIX_EXPIRES_SECONDS = 30 * 60;
 
 const bodySchema = z.object({ orderId: z.uuid() });
 
@@ -18,6 +23,19 @@ export async function POST(req: Request) {
   if (!order) return NextResponse.json({ error: "Pedido não encontrado" }, { status: 404 });
   if (order.status === "paid" || order.status === "refunded") {
     return NextResponse.json({ error: "Este pedido já foi pago" }, { status: 409 });
+  }
+
+  // Reserva o estoque no CRM antes de qualquer cobrança. 409 = esgotado: não inicia o pagamento.
+  if (crmEnabled()) {
+    const notebooks = order.items.filter((i) => i.productId === SKU).reduce((s, i) => s + i.quantity, 0);
+    try {
+      if (!(await crmReserveStock(order.id, notebooks))) {
+        return NextResponse.json({ error: "Esgotado", soldOut: true }, { status: 409 });
+      }
+    } catch (e) {
+      // CRM fora do ar não trava a venda (mesma regra do stock.get); a baixa no pagamento marca stock_issue se faltar.
+      console.error("Erro ao reservar estoque no CRM", order.id, e);
+    }
   }
 
   try {
@@ -39,6 +57,7 @@ export async function POST(req: Request) {
         description: `Pedido Pensei Azul ${order.id.slice(0, 8)}`,
         receipt_email: order.customer_email,
         "metadata[order_id]": order.id,
+        "payment_method_options[pix][expires_after_seconds]": String(PIX_EXPIRES_SECONDS),
         statement_descriptor_suffix: (process.env.STRIPE_STATEMENT_SUFFIX || "PENSEIAZUL").slice(0, 22),
       },
       { idempotencyKey: `order-${order.id}-${order.total_cents}-${order.mp_payment_id ?? "new"}` },

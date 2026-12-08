@@ -2,7 +2,7 @@ import { NextResponse, after } from "next/server";
 import { stripeApi, orderStatusFromIntent, verifyStripeSignature } from "@/lib/stripe";
 import { createLabelForOrder } from "@/lib/labels";
 import { takeStockForOrder } from "@/lib/stock";
-import { syncOrderToCrm } from "@/lib/crm";
+import { crmReleaseStock, syncOrderToCrm } from "@/lib/crm";
 import { assignFounder } from "@/lib/founders";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 
@@ -66,7 +66,12 @@ export async function POST(req: Request) {
       .eq("id", order.id);
   }
 
+  // Pedido cancelado ou Pix expirado (a Stripe avisa como payment_failed com esse código): devolve a reserva.
+  const pixExpired = failed && pi.last_payment_error?.code === "payment_intent_payment_attempt_expired";
+  const releaseReservation = isCurrent && order.status !== "paid" && (newStatus === "cancelled" || pixExpired);
+
   after(async () => {
+    if (releaseReservation) await crmReleaseStock(order.id);
     if (newStatus === "paid") await assignFounder(order.id);
     if (shouldUpdate) await syncOrderToCrm(order.id);
     if (newStatus === "paid") {

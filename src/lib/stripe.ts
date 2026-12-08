@@ -34,7 +34,7 @@ export type StripePaymentIntent = {
   client_secret: string;
   metadata: Record<string, string>;
   payment_method_types: string[];
-  last_payment_error?: { message?: string } | null;
+  last_payment_error?: { message?: string; code?: string } | null;
   latest_charge?: string | { refunded?: boolean; payment_method_details?: { type?: string } } | null;
 };
 

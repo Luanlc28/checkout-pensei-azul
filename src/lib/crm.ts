@@ -8,6 +8,12 @@ import { db, ORDERS, type Order } from "@/lib/supabase";
  */
 export const crmEnabled = () => !!process.env.CRM_SYNC_URL && !!process.env.CRM_SYNC_SECRET;
 
+export class CrmError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
 async function crmCall<T>(payload: unknown): Promise<T> {
   const body = JSON.stringify(payload);
   const ts = Math.floor(Date.now() / 1000).toString();
@@ -20,7 +26,7 @@ async function crmCall<T>(payload: unknown): Promise<T> {
     signal: AbortSignal.timeout(8000),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`CRM ${res.status}: ${text.slice(0, 300)}`);
+  if (!res.ok) throw new CrmError(res.status, `CRM ${res.status}: ${text.slice(0, 300)}`);
   return JSON.parse(text) as T;
 }
 
@@ -28,6 +34,30 @@ async function crmCall<T>(payload: unknown): Promise<T> {
 export async function crmAvailableNotebooks(): Promise<number | null> {
   const r = await crmCall<{ available: number | null }>({ type: "stock.get" });
   return r.available;
+}
+
+/**
+ * Reserva cadernos para o pedido antes de criar a cobrança.
+ * false = CRM respondeu 409 (esgotado). Outros erros são lançados para quem chamou decidir.
+ */
+export async function crmReserveStock(orderId: string, notebooks: number): Promise<boolean> {
+  try {
+    await crmCall({ type: "stock.reserve", order_id: orderId, notebooks });
+    return true;
+  } catch (e) {
+    if (e instanceof CrmError && e.status === 409) return false;
+    throw e;
+  }
+}
+
+/** Devolve a reserva do pedido (cancelado ou Pix expirado). Nunca lança erro. */
+export async function crmReleaseStock(orderId: string): Promise<void> {
+  if (!crmEnabled()) return;
+  try {
+    await crmCall({ type: "stock.release", order_id: orderId });
+  } catch (e) {
+    console.error("Falha ao liberar reserva no CRM", orderId, e instanceof Error ? e.message : e);
+  }
 }
 
 const CRM_STATUS: Record<Order["status"], "pendente" | "pago" | "cancelado" | "estornado"> = {
