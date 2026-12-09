@@ -91,8 +91,8 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
     toast.show(added > 0 ? `+${added} ${added === 1 ? "caderno" : "cadernos"} no carrinho · ${notebooksLabel(k.notebooks)} no total` : `Kit atualizado: ${notebooksLabel(k.notebooks)} no carrinho`);
   }
 
-  async function calcShipping() {
-    const digits = onlyDigits(cep);
+  async function calcShipping(value = cep) {
+    const digits = onlyDigits(value);
     if (digits.length !== 8) {
       setQuote({ status: "error", message: "Digite um CEP válido com 8 números.", options: [] });
       return;
@@ -292,8 +292,11 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
                 aria-invalid={!!errors.cep}
                 value={cep}
                 onChange={(e) => {
-                  setCep(maskCep(e.target.value));
+                  const next = maskCep(e.target.value);
+                  setCep(next);
                   setErrors((er) => ({ ...er, cep: undefined }));
+                  // Ao digitar o 8º número, já busca o endereço e calcula o frete, sem clicar.
+                  if (onlyDigits(next).length === 8 && onlyDigits(next) !== onlyDigits(cep)) calcShipping(next);
                 }}
               />
               <button
