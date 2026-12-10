@@ -53,6 +53,9 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 
 ## Integração com o CRM (Lovable)
 
+- **PAUSADA desde 10/12** (`CRM_PAUSED` em `src/lib/crm.ts`): estoque local em `pa_inventory`; pedidos pagos
+  ficam em `pa_orders` sem `crm_synced_status` para reenviar quando o CRM voltar.
+
 - Checkout → `POST {CRM_SYNC_URL}` (rota `/api/public/checkout-sync` no CRM), corpo JSON assinado:
   `X-Checkout-Timestamp` + `X-Checkout-Signature = hex(HMAC-SHA256(segredo, "${ts}.${corpo}"))`.
   Tipos: `stock.get`, `stock.reserve`, `stock.release`, `waitlist.count` e `order.upsert` (ver `src/lib/crm.ts`). O CRM faz tudo numa função SQL

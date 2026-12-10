@@ -6,7 +6,14 @@ import { db, ORDERS, type Order } from "@/lib/supabase";
  * Integração com o CRM PenseiAzul (Lovable): rota /api/public/checkout-sync, assinada com HMAC.
  * Assinatura = hex(HMAC-SHA256(CRM_SYNC_SECRET, `${timestamp}.${corpo}`)).
  */
-export const crmEnabled = () => !!process.env.CRM_SYNC_URL && !!process.env.CRM_SYNC_SECRET;
+/**
+ * PAUSADO (10/12): o Lovable está fora do alcance e a senha do CRM não confere (401).
+ * Enquanto isso, estoque, reserva e baixa ficam no banco da loja (pa_inventory, 250 cadernos)
+ * e os pedidos pagos ficam guardados em pa_orders para enviar ao CRM depois.
+ * Para religar: troque para false, corrija CRM_SYNC_SECRET/CHECKOUT_SYNC_SECRET e reenvie os pedidos pelo /admin.
+ */
+const CRM_PAUSED = true;
+export const crmEnabled = () => !CRM_PAUSED && !!process.env.CRM_SYNC_URL && !!process.env.CRM_SYNC_SECRET;
 
 export class CrmError extends Error {
   constructor(public status: number, message: string) {
