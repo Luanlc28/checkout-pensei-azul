@@ -185,7 +185,7 @@ export function VipIntro() {
       </button>
 
       <div className="vip-content">
-        <p className="vip-eyebrow">PENSEIAZUL · DROP 001</p>
+        <p className="vip-eyebrow">PENSEIAZUL</p>
 
         <div className="vip-stage">
           <div className="vip-book">

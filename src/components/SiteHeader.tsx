@@ -50,7 +50,6 @@ export function SiteFooter() {
     <footer className="mx-auto flex max-w-[1180px] justify-between gap-2 border-t border-line px-[17px] pb-10 pt-6 text-[9px] uppercase tracking-[1px] text-[#8a91ad] md:px-[26px] md:text-[11px] md:tracking-[2px]">
       <span>PENSEIAZUL © 2026</span>
       <span className="text-center">SEUS PENSAMENTOS MERECEM PAPEL.</span>
-      <span className="hidden sm:inline">EDIÇÃO 001</span>
     </footer>
   );
 }

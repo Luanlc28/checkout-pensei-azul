@@ -40,7 +40,7 @@ export function DropCountdown({ opensAt, compact = false, waitlist = null, total
 
   return (
     <div className={`rounded-[15px] border border-[#2c559b] bg-[#0b1440] text-center ${compact ? "p-4" : "p-6"}`} role="timer" aria-live="off">
-      <p className="text-[10px] font-bold tracking-[3px] text-[#bdc8f5]">DROP 001 · PRÉ-VENDA</p>
+      <p className="text-[10px] font-bold tracking-[3px] text-[#bdc8f5]">PRÉ-VENDA</p>
       <p className="font-display mt-2 text-lg font-semibold">A pré-venda abre em</p>
       <div className="mt-3 flex justify-center gap-2">
         {parts.map((p) => (
