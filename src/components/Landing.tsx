@@ -38,7 +38,7 @@ export function Landing({ stock }: { stock: number | null }) {
             className="h-[400px] w-full md:h-[540px]"
             imgClassName="h-[300px] w-auto drop-shadow-[0_30px_50px_#000c] md:h-[420px]"
           />
-          <span className="absolute bottom-[22px] text-[11px] tracking-[5px] text-[#9a9bae]">{kit.notebooks > 1 ? `${kit.notebooks} CADERNOS · ` : ""}EDIÇÃO 001</span>
+          {kit.notebooks > 1 && <span className="absolute bottom-[22px] text-[11px] tracking-[5px] text-[#9a9bae]">{kit.notebooks} CADERNOS</span>}
         </div>
 
         <div className="w-full">
@@ -86,7 +86,7 @@ export function Landing({ stock }: { stock: number | null }) {
             <span className="text-accent">MERECEM PAPEL.</span>
           </h2>
           <p className="mt-5 max-w-[420px] text-sm leading-[1.8] text-sub">
-            Essa é a Edição 001 de verdade, na mão: capa azul, logo branca e páginas esperando as suas ideias.
+            Esse é o caderno de verdade, na mão: capa azul, logo branca e páginas esperando as suas ideias.
           </p>
         </div>
         <div className="order-1 md:order-2">

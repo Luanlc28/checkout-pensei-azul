@@ -259,7 +259,6 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
         </div>
         <div className="hidden flex-col items-end gap-3 md:flex">
           <Image src="/img/logo-pa.png" alt="" width={983} height={625} sizes="56px" className="h-auto w-14" />
-          <span className="text-[11px] font-bold tracking-[5px] text-[#8b93ae]">EDIÇÃO 001</span>
         </div>
       </div>
 
@@ -380,7 +379,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
               <span className="pointer-events-none absolute -left-10 -top-16 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
               <div className="relative flex items-start justify-between">
                 <Image src="/img/logo-penseiazul.png" alt="" width={2094} height={557} sizes="96px" className="h-auto w-[92px]" />
-                <span className="text-[9px] font-bold tracking-[2.5px] text-white/85">CONVITE · 001</span>
+                <span className="text-[9px] font-bold tracking-[2.5px] text-white/85">CONVITE</span>
               </div>
               <div className="relative flex items-end justify-between gap-3">
                 <div className="min-w-0">
