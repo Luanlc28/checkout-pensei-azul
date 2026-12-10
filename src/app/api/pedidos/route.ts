@@ -5,6 +5,9 @@ import { packageForKit } from "@/lib/package";
 import { createOrderSchema } from "@/lib/schemas";
 import { quoteShipping } from "@/lib/melhorEnvio";
 import { availableNotebooks } from "@/lib/stock";
+import { EXTRA_PENS } from "@/lib/drop";
+import { canBuyNow } from "@/lib/dropAccess";
+import { EARLY_COOKIE } from "@/lib/earlyAccess";
 import { db, ORDERS } from "@/lib/supabase";
 
 /** Cria o pedido. Preço do kit e frete são recalculados aqui: o navegador só diz o que foi escolhido. */
@@ -15,9 +18,19 @@ export async function POST(req: Request) {
   }
   const { serviceId, customer, address } = parsed.data;
   const kit = getKit(parseKit(parsed.data.kit));
+  const extraPens = parsed.data.extraPens === true;
+  const subtotalCents = kit.totalCents + (extraPens ? EXTRA_PENS.totalCents : 0);
+
+  const early = req.headers.get("cookie")?.match(new RegExp(`(?:^|; )${EARLY_COOKIE}=([^;]+)`))?.[1];
+  if (!(await canBuyNow(early))) {
+    return NextResponse.json({ error: "A pré-venda ainda não abriu. Volte no sábado, 12/12, à meia-noite." }, { status: 403 });
+  }
 
   try {
     const stock = await availableNotebooks();
+    if (stock !== null && stock <= 0) {
+      return NextResponse.json({ error: "Esgotou! Os cadernos do Drop 001 acabaram.", soldOut: true }, { status: 409 });
+    }
     if (stock !== null && stock < kit.notebooks) {
       return NextResponse.json({ error: "Este kit esgotou. Escolha outro kit." }, { status: 409 });
     }
@@ -27,7 +40,7 @@ export async function POST(req: Request) {
     const shipping = options.find((o) => o.serviceId === serviceId);
     if (!shipping) return NextResponse.json({ error: "Opção de frete indisponível. Calcule de novo." }, { status: 409 });
 
-    const totalCents = kit.totalCents + shipping.priceCents;
+    const totalCents = subtotalCents + shipping.priceCents;
     const { data, error } = await db()
       .from(ORDERS)
       .insert({
@@ -40,15 +53,17 @@ export async function POST(req: Request) {
         items: [
           { productId: SKU, name: PRODUCT_NAME, quantity: kit.notebooks, unitCents: kit.unitCents },
           { productId: "caneta-branca", name: "Caneta branca", quantity: kit.pens, unitCents: 0 },
+          ...(extraPens
+            ? [{ productId: EXTRA_PENS.productId, name: EXTRA_PENS.name, quantity: EXTRA_PENS.quantity, unitCents: EXTRA_PENS.totalCents / EXTRA_PENS.quantity }]
+            : []),
         ],
-        subtotal_cents: kit.totalCents,
+        subtotal_cents: subtotalCents,
         shipping_cents: shipping.priceCents,
         total_cents: totalCents,
         shipping_service_id: shipping.serviceId,
         shipping_service_name: `${shipping.company} ${shipping.name}`.trim(),
         shipping_days: shipping.days,
         package: pkg,
-        signature_path: parsed.data.signature?.trim() || null,
         utm_source: parsed.data.utm?.source || null,
         utm_medium: parsed.data.utm?.medium || null,
         utm_campaign: parsed.data.utm?.campaign || null,

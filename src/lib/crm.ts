@@ -36,6 +36,23 @@ export async function crmAvailableNotebooks(): Promise<number | null> {
   return r.available;
 }
 
+let waitlistCache: { at: number; value: number | null } | null = null;
+
+/** Pessoas na lista de espera (CRM, tipo `waitlist.count`). null se o CRM não responder. Guarda 60 s. */
+export async function crmWaitlistCount(): Promise<number | null> {
+  if (!crmEnabled()) return null;
+  if (waitlistCache && Date.now() - waitlistCache.at < 60_000) return waitlistCache.value;
+  let value: number | null = null;
+  try {
+    const r = await crmCall<{ count: number | null }>({ type: "waitlist.count" });
+    value = typeof r.count === "number" && r.count > 0 ? r.count : null;
+  } catch (e) {
+    console.error("Erro ao ler a lista de espera do CRM", e instanceof Error ? e.message : e);
+  }
+  waitlistCache = { at: Date.now(), value };
+  return value;
+}
+
 /**
  * Reserva cadernos para o pedido antes de criar a cobrança.
  * false = CRM respondeu 409 (esgotado). Outros erros são lançados para quem chamou decidir.
@@ -89,7 +106,7 @@ export async function syncOrderToCrm(orderId: string): Promise<void> {
         discount: 0,
         kit: order.kit ?? 1,
         notebooks: order.items.filter((i) => i.productId === "caderno-001").reduce((s, i) => s + i.quantity, 0),
-        pens: order.items.filter((i) => i.productId === "caneta-branca").reduce((s, i) => s + i.quantity, 0),
+        pens: order.items.filter((i) => i.productId.startsWith("caneta-")).reduce((s, i) => s + i.quantity, 0),
         payment_method: order.payment_method,
         created_at: order.created_at,
         paid_at: order.paid_at,
@@ -100,7 +117,6 @@ export async function syncOrderToCrm(orderId: string): Promise<void> {
         utm_campaign: order.utm_campaign,
         utm_content: order.utm_content,
         whatsapp: order.customer_phone,
-        founder_number: order.founder_number,
       },
     });
     await db()

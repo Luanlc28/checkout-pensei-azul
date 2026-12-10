@@ -3,7 +3,6 @@ import { stripeApi, orderStatusFromIntent, verifyStripeSignature } from "@/lib/s
 import { createLabelForOrder } from "@/lib/labels";
 import { takeStockForOrder } from "@/lib/stock";
 import { crmReleaseStock, syncOrderToCrm } from "@/lib/crm";
-import { assignFounder } from "@/lib/founders";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 
 /**
@@ -72,7 +71,6 @@ export async function POST(req: Request) {
 
   after(async () => {
     if (releaseReservation) await crmReleaseStock(order.id);
-    if (newStatus === "paid") await assignFounder(order.id);
     if (shouldUpdate) await syncOrderToCrm(order.id);
     if (newStatus === "paid") {
       await takeStockForOrder(order);
