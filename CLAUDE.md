@@ -27,10 +27,13 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
   Nos cartões de kit aparece só o preço por caderno; o total aparece no resumo do pedido.
   Sem descontos extras. Preço e frete são sempre recalculados no servidor.
 - Trocar de kit limpa a cotação de frete (peso/caixa mudam).
-- **Edição Fundador**: os 50 primeiros **pagamentos aprovados** recebem número #1–#50
-  (`pa_assign_founder`, com trava; Pix não pago não ocupa vaga) e o caderno com a assinatura do
-  cliente na capa. Assinatura opcional, desenhada no checkout e guardada como caminho SVG validado
-  (só M/Q/L e números). São os leads mais quentes.
+- **Drop 001**: abre sábado 12/12 00h00 (`NEXT_PUBLIC_DROP_OPENS_AT`, `src/lib/drop.ts`); antes disso a vitrine
+  mostra contagem regressiva e `/api/pedidos` recusa (quem entrou no `/admin` ganha cookie `pa_early` e compra
+  antes, para testes; previews da Vercel sempre abertos). Lote de 250. Estoque 0 → vitrine e checkout viram
+  "Esgotado" com link para a lista de espera (`NEXT_PUBLIC_WAITLIST_URL`) e o servidor trava novos pedidos.
+- Oferta extra no fim do checkout: **+2 canetas brancas por R$ 9,90** (começa desmarcada).
+- Avisos "Fulano acabou de garantir o kit N": só compras pagas reais, só o primeiro nome (`/api/drop/recentes`).
+- Edição Fundador e assinatura na capa foram **removidas** (10/12). As colunas antigas ficam no banco sem uso.
 - Estoque inicial: 250 cadernos. Com o CRM ligado, o estoque oficial é o do CRM.
 - Peso/medidas: cadastrados por kit em `/admin` (tabela `pa_kit_packages`); sem cadastro valem as
   medidas PROVISÓRIAS de `src/lib/package.ts`.
@@ -44,9 +47,9 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 3. `POST /api/frete/cotar` → `POST /api/pedidos` (cria pedido `pa_orders`) → `POST /api/pagamentos`
    (cria PaymentIntent, devolve client_secret) → Payment Element.
 4. `POST /api/webhooks/stripe` (assinatura `Stripe-Signature`; sempre reconsulta o PaymentIntent) →
-   pago: número de Fundador, envio ao CRM, baixa de estoque, compra da etiqueta.
+   pago: envio ao CRM, baixa de estoque, compra da etiqueta.
 5. `/pedido/[id]` mostra status/Pix; `/admin` (Basic Auth `ADMIN_USER`/`ADMIN_PASSWORD`) lista
-   pedidos, etiquetas, Fundadores (download SVG da assinatura), estoque e caixas.
+   pedidos, etiquetas, estoque e caixas.
 
 ## Integração com o CRM (Lovable)
 
@@ -78,7 +81,6 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
    (Apple Pay) cadastrados também no modo live.
 2. **CRM**: aceitar e publicar o rascunho no Lovable; criar o mesmo segredo em `CHECKOUT_SYNC_SECRET`
    (Lovable) e `CRM_SYNC_SECRET` (Vercel, ainda não existe); conferir `CRM_SYNC_URL`; redeploy.
-   Opcional: guardar "Fundador #N" no CRM (o checkout já envia `founder_number`).
 3. **Supabase São Paulo**: confirmar que a Vercel aponta para `penseiazul-loja`.
 4. **Melhor Envio**: token, `MELHOR_ENVIO_USER_AGENT`, dados do remetente (`SENDER_*`), CEP de
    origem, saldo na carteira. Depois remover `MODO_TESTE`.

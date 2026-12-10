@@ -50,7 +50,6 @@ export default async function AdminPage() {
         <table className="w-full text-left text-sm">
           <thead className="bg-card text-[#aab2c6]">
             <tr>
-              <th className="p-3">Fundador</th>
               <th className="p-3">Data</th>
               <th className="p-3">Cliente</th>
               <th className="p-3">Itens</th>
@@ -64,25 +63,6 @@ export default async function AdminPage() {
           <tbody>
             {orders!.map((o) => (
               <tr key={o.id} className="border-t border-line align-top">
-                <td className="p-3">
-                  {o.founder_number ? <strong className="font-display text-lg">#{o.founder_number}</strong> : <span className="text-[#8a91ad]">—</span>}
-                  {o.signature_path && (
-                    <div className="mt-1">
-                      <svg viewBox="0 0 600 220" className="h-10 w-28 rounded bg-electric">
-                        <path d={o.signature_path} fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      <a
-                        className="text-[11px] text-accent-soft underline"
-                        download={`assinatura-${o.founder_number ? `fundador-${o.founder_number}` : o.id.slice(0, 8)}.svg`}
-                        href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-                          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220"><path d="${o.signature_path}" fill="none" stroke="#000" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-                        )}`}
-                      >
-                        Baixar SVG
-                      </a>
-                    </div>
-                  )}
-                </td>
                 <td className="p-3 whitespace-nowrap">{new Date(o.created_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</td>
                 <td className="p-3">
                   {o.customer_name}

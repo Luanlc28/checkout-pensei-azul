@@ -12,6 +12,7 @@ import { flyToCart } from "@/lib/flyToCart";
 import { formatBRL, isValidCpf, onlyDigits } from "@/lib/format";
 import { KITS, notebooksLabel, pensLabel, type KitId } from "@/lib/kits";
 import { readUtm } from "@/lib/utm";
+import { EXTRA_PENS } from "@/lib/drop";
 
 const PaymentStep = dynamic(() => import("@/components/PaymentStep"), {
   ssr: false,
@@ -76,7 +77,9 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const shipping = quote.options.find((o) => o.serviceId === serviceId) ?? null;
-  const total = kit.totalCents + (shipping?.priceCents ?? 0);
+  const [extraPens, setExtraPens] = useState(false);
+  const subtotal = kit.totalCents + (extraPens ? EXTRA_PENS.totalCents : 0);
+  const total = subtotal + (shipping?.priceCents ?? 0);
 
   function changeKit(id: KitId, origin: HTMLElement) {
     if (id === kit.id) return;
@@ -159,6 +162,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kit: kit.id,
+          extraPens,
           serviceId: shipping.serviceId,
           utm: readUtm(),
           customer: { name: form.name, email: form.email, cpf: form.cpf, phone: form.phone },
@@ -174,6 +178,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
         }),
       });
       const data = await res.json();
+      if (data.soldOut) return router.refresh();
       if (!res.ok) return setSubmitError(data.error ?? "Não foi possível criar o pedido.");
       setOrder(data);
       requestAnimationFrame(() => paymentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -202,6 +207,27 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
 
   const cta = (className: string) => (
     <div className={className}>
+      {/* Oferta extra: começa desmarcada; marcar ou desmarcar exige confirmar o pedido de novo. */}
+      <label
+        className={`pressable mt-5 flex cursor-pointer items-start gap-3 rounded-[12px] border p-3.5 ${
+          extraPens ? "border-[#708cff] bg-[#152258]" : "border-[#2c559b] bg-[#0b1440]"
+        }`}
+      >
+        <input
+          type="checkbox"
+          className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#0738fa]"
+          checked={extraPens}
+          onChange={(e) => {
+            setExtraPens(e.target.checked);
+            setOrder(null);
+          }}
+        />
+        <span className="text-[13px] leading-[1.5]">
+          <strong>+2 canetas brancas por {formatBRL(EXTRA_PENS.totalCents)}</strong>{" "}
+          <span className="ml-1 rounded-[5px] bg-[#16205e] px-1.5 py-0.5 text-[10px] text-[#c9d2ff]">só nesta compra</span>
+          <span className="mt-1 block text-[11px] text-[#aab2c6]">Uma pra levar na bolsa, outra de reserva.</span>
+        </span>
+      </label>
       {submitError && <p role="alert" className="mt-4 rounded-lg bg-[#3a1220] p-3 text-xs text-[#ffc2cb]">{submitError}</p>}
       {!order && (
         <button
@@ -427,6 +453,9 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
             </div>
             <dl className="pt-3 text-[13px] text-[#b7c0d5]">
               <div className="my-[13px] flex justify-between gap-3"><dt>Subtotal</dt><dd className="font-bold text-white">{formatBRL(kit.totalCents)}</dd></div>
+              {extraPens && (
+                <div className="my-[13px] flex justify-between gap-3"><dt>+2 canetas brancas</dt><dd className="font-bold text-white">{formatBRL(EXTRA_PENS.totalCents)}</dd></div>
+              )}
                             <div className="my-[13px] flex justify-between gap-3"><dt>Frete</dt><dd className="font-bold text-white">{shipping ? formatBRL(shipping.priceCents) : "A calcular"}</dd></div>
               <div className="mt-[19px] flex items-baseline justify-between gap-3 border-t border-line pt-5 text-base font-extrabold text-white">
                 <dt>{shipping ? "Total" : "Total, sem frete"}</dt>

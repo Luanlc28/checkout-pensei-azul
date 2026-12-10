@@ -89,7 +89,7 @@ export async function syncOrderToCrm(orderId: string): Promise<void> {
         discount: 0,
         kit: order.kit ?? 1,
         notebooks: order.items.filter((i) => i.productId === "caderno-001").reduce((s, i) => s + i.quantity, 0),
-        pens: order.items.filter((i) => i.productId === "caneta-branca").reduce((s, i) => s + i.quantity, 0),
+        pens: order.items.filter((i) => i.productId.startsWith("caneta-")).reduce((s, i) => s + i.quantity, 0),
         payment_method: order.payment_method,
         created_at: order.created_at,
         paid_at: order.paid_at,
@@ -100,7 +100,6 @@ export async function syncOrderToCrm(orderId: string): Promise<void> {
         utm_campaign: order.utm_campaign,
         utm_content: order.utm_content,
         whatsapp: order.customer_phone,
-        founder_number: order.founder_number,
       },
     });
     await db()
