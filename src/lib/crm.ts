@@ -36,6 +36,23 @@ export async function crmAvailableNotebooks(): Promise<number | null> {
   return r.available;
 }
 
+let waitlistCache: { at: number; value: number | null } | null = null;
+
+/** Pessoas na lista de espera (CRM, tipo `waitlist.count`). null se o CRM não responder. Guarda 60 s. */
+export async function crmWaitlistCount(): Promise<number | null> {
+  if (!crmEnabled()) return null;
+  if (waitlistCache && Date.now() - waitlistCache.at < 60_000) return waitlistCache.value;
+  let value: number | null = null;
+  try {
+    const r = await crmCall<{ count: number | null }>({ type: "waitlist.count" });
+    value = typeof r.count === "number" && r.count > 0 ? r.count : null;
+  } catch (e) {
+    console.error("Erro ao ler a lista de espera do CRM", e instanceof Error ? e.message : e);
+  }
+  waitlistCache = { at: Date.now(), value };
+  return value;
+}
+
 /**
  * Reserva cadernos para o pedido antes de criar a cobrança.
  * false = CRM respondeu 409 (esgotado). Outros erros são lançados para quem chamou decidir.

@@ -23,7 +23,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <SoldOut />
         ) : (
           <main className="mx-auto max-w-xl px-[17px] py-12">
-            <DropCountdown opensAt={drop.opensAt} />
+            <DropCountdown opensAt={drop.opensAt} waitlist={drop.waitlist} total={drop.total} />
             <p className="mt-5 text-center text-sm text-sub">Volte aqui na hora da abertura para garantir o seu.</p>
             <Link href="/" className="mt-3 block text-center text-xs tracking-[1px] text-[#b6bdd5] underline">
               Ver o caderno
@@ -46,7 +46,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       <SiteHeader />
       <PurchaseToasts />
       <div className="mx-auto max-w-[1180px] px-[17px] pt-3 md:px-[26px]">
-        <StockBar stock={stock} total={drop.total} />
+        <StockBar stock={stock} total={drop.total} waitlist={drop.waitlist} />
       </div>
       <CheckoutClient publicKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""} stock={stock} />
       <SiteFooter />

@@ -55,7 +55,7 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 
 - Checkout → `POST {CRM_SYNC_URL}` (rota `/api/public/checkout-sync` no CRM), corpo JSON assinado:
   `X-Checkout-Timestamp` + `X-Checkout-Signature = hex(HMAC-SHA256(segredo, "${ts}.${corpo}"))`.
-  Tipos: `stock.get` e `order.upsert` (ver `src/lib/crm.ts`). O CRM faz tudo numa função SQL
+  Tipos: `stock.get`, `stock.reserve`, `stock.release`, `waitlist.count` e `order.upsert` (ver `src/lib/crm.ts`). O CRM faz tudo numa função SQL
   idempotente `checkout_apply_order`: pedido em `orders`, lead (mesmo WhatsApp) → "Comprou",
   receita em "Vendas de produtos", baixa de estoque `caderno-001`. Nunca rebaixa um pedido pago.
 - As mudanças do CRM foram feitas num **rascunho (draft) do Lovable** "Integração com o checkout"

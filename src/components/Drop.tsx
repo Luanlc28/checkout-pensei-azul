@@ -5,8 +5,18 @@ import { WAITLIST_URL } from "@/lib/drop";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** "1.200 pessoas na lista de espera para 250 cadernos" (número real do CRM). */
+function WaitlistLine({ waitlist, total }: { waitlist: number | null; total: number }) {
+  if (!waitlist) return <p className="mt-2 text-[11px] text-[#bdc8f5]">Lote único de {total} cadernos</p>;
+  return (
+    <p className="mt-2 text-[11px] text-[#bdc8f5]">
+      <strong className="text-white">{waitlist.toLocaleString("pt-BR")} pessoas</strong> na lista de espera para {total} cadernos
+    </p>
+  );
+}
+
 /** Contagem regressiva até a abertura. Ao chegar a zero, recarrega a página já com a venda aberta. */
-export function DropCountdown({ opensAt, compact = false }: { opensAt: string; compact?: boolean }) {
+export function DropCountdown({ opensAt, compact = false, waitlist = null, total = 250 }: { opensAt: string; compact?: boolean; waitlist?: number | null; total?: number }) {
   const router = useRouter();
   const target = Date.parse(opensAt);
   const [now, setNow] = useState<number | null>(null);
@@ -41,12 +51,13 @@ export function DropCountdown({ opensAt, compact = false }: { opensAt: string; c
         ))}
       </div>
       <p className="mt-3 text-xs text-[#c9d2ff]">Sábado, 12/12, à 00h00 (horário de Brasília)</p>
+      <WaitlistLine waitlist={waitlist} total={total} />
     </div>
   );
 }
 
 /** Barra de estoque do drop: "Restam 187 de 250". Some se o estoque não for conhecido. */
-export function StockBar({ stock, total }: { stock: number | null; total: number }) {
+export function StockBar({ stock, total, waitlist = null }: { stock: number | null; total: number; waitlist?: number | null }) {
   if (stock === null || stock <= 0) return null;
   const left = Math.min(stock, total);
   const pct = Math.max(3, Math.round((left / total) * 100));
@@ -56,11 +67,12 @@ export function StockBar({ stock, total }: { stock: number | null; total: number
         <span>
           Restam <strong className="text-white">{left}</strong> de {total} cadernos
         </span>
-        <span>Drop 001</span>
+        <span>Lote único</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded bg-[#1b2147]">
         <div className="h-full rounded bg-electric" style={{ width: `${pct}%` }} />
       </div>
+      <WaitlistLine waitlist={waitlist} total={total} />
     </div>
   );
 }

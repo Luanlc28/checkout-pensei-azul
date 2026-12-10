@@ -2,8 +2,9 @@ import "server-only";
 import { cookies } from "next/headers";
 import { DROP_OPENS_AT, DROP_TOTAL, dropStarted } from "@/lib/drop";
 import { earlyAccessToken, EARLY_COOKIE } from "@/lib/earlyAccess";
+import { crmWaitlistCount } from "@/lib/crm";
 
-export type DropState = { open: boolean; soldOut: boolean; opensAt: string; total: number };
+export type DropState = { open: boolean; soldOut: boolean; opensAt: string; total: number; waitlist: number | null };
 
 /**
  * A venda está aberta? Antes da abertura, só quem entrou no /admin (cookie de acesso antecipado)
@@ -22,5 +23,6 @@ export async function dropState(stock: number | null): Promise<DropState> {
     soldOut: stock !== null && stock <= 0,
     opensAt: new Date(DROP_OPENS_AT).toISOString(),
     total: DROP_TOTAL,
+    waitlist: await crmWaitlistCount(),
   };
 }

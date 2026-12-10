@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <VipIntro />
       <SiteHeader />
       <div className="mx-auto max-w-[1180px] px-[17px] pt-3 md:px-[26px]">
-        {drop.open ? <StockBar stock={stock} total={drop.total} /> : <DropCountdown opensAt={drop.opensAt} compact />}
+        {drop.open ? <StockBar stock={stock} total={drop.total} waitlist={drop.waitlist} /> : <DropCountdown opensAt={drop.opensAt} compact waitlist={drop.waitlist} total={drop.total} />}
       </div>
       {drop.open && <PurchaseToasts />}
       <Landing stock={stock} />
