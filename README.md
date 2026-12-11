@@ -11,7 +11,7 @@ Kits (fixos em `src/lib/kits.ts`): 1 caderno + 1 caneta R$ 68,68 · 2 cadernos +
 
 ## Drop 001
 
-Abre sábado 12/12 à 00h00 (contagem regressiva antes). Lote de 250; ao esgotar, o site mostra "Esgotado" e trava novos pedidos. Oferta extra: +2 canetas por R$ 9,90. A Edição Fundador foi removida.
+Abre sábado 12/12 à 00h00 (contagem regressiva antes). Lote de 300; ao esgotar, o site mostra "Esgotado" e trava novos pedidos. Oferta extra: +2 canetas por R$ 9,90. A Edição Fundador foi removida.
 
 ## CRM PenseiAzul (Lovable)
 
@@ -45,7 +45,7 @@ Sem `MELHOR_ENVIO_TOKEN`, o frete usa valores de teste (fora de produção).
 ## Antes de ir ao ar
 
 - Peso e medidas reais da caixa de cada kit: cadastrar em `/admin` (até lá valem as medidas provisórias de `src/lib/package.ts`).
-- Estoque: editável em `/admin` (começou com 250 cadernos).
+- Estoque: editável em `/admin` (drop 001 com 300 cadernos).
 - Fonte: títulos e preços usam Fredoka (arredondada, próxima da Penseiazul Typeface). Quando existir o arquivo da fonte oficial, trocar `--font-display` em `src/app/globals.css`.
 - Logos em PNG (fundo transparente e fundo azul) ficam na pasta `brand/`.
 - Cadastrar as variáveis do `.env.example` na Vercel.

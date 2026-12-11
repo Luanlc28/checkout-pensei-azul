@@ -5,7 +5,7 @@ import { WAITLIST_URL } from "@/lib/drop";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** "1.200 pessoas na lista de espera para 250 cadernos" (número real do CRM). */
+/** "1.200 pessoas na lista de espera para 300 cadernos" (número real do CRM). */
 function WaitlistLine({ waitlist, total }: { waitlist: number | null; total: number }) {
   if (!waitlist) return <p className="mt-2 text-[11px] text-[#bdc8f5]">Lote único de {total} cadernos</p>;
   return (
@@ -16,7 +16,7 @@ function WaitlistLine({ waitlist, total }: { waitlist: number | null; total: num
 }
 
 /** Contagem regressiva até a abertura. Ao chegar a zero, recarrega a página já com a venda aberta. */
-export function DropCountdown({ opensAt, compact = false, waitlist = null, total = 250 }: { opensAt: string; compact?: boolean; waitlist?: number | null; total?: number }) {
+export function DropCountdown({ opensAt, compact = false, waitlist = null, total = 300 }: { opensAt: string; compact?: boolean; waitlist?: number | null; total?: number }) {
   const router = useRouter();
   const target = Date.parse(opensAt);
   const [now, setNow] = useState<number | null>(null);
@@ -56,7 +56,7 @@ export function DropCountdown({ opensAt, compact = false, waitlist = null, total
   );
 }
 
-/** Barra de estoque do drop: "Restam 187 de 250". Some se o estoque não for conhecido. */
+/** Barra de estoque do drop: "Restam 187 de 300". Some se o estoque não for conhecido. */
 export function StockBar({ stock, total, waitlist = null }: { stock: number | null; total: number; waitlist?: number | null }) {
   if (stock === null || stock <= 0) return null;
   const left = Math.min(stock, total);

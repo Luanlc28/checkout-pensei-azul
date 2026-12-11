@@ -29,12 +29,12 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 - Trocar de kit limpa a cotação de frete (peso/caixa mudam).
 - **Drop 001**: abre sábado 12/12 00h00 (`NEXT_PUBLIC_DROP_OPENS_AT`, `src/lib/drop.ts`); antes disso a vitrine
   mostra contagem regressiva e `/api/pedidos` recusa (quem entrou no `/admin` ganha cookie `pa_early` e compra
-  antes, para testes; previews da Vercel sempre abertos). Lote de 250. Estoque 0 → vitrine e checkout viram
+  antes, para testes; previews da Vercel sempre abertos). Lote de 300. Estoque 0 → vitrine e checkout viram
   "Esgotado" com link para a lista de espera (`NEXT_PUBLIC_WAITLIST_URL`) e o servidor trava novos pedidos.
 - Oferta extra no fim do checkout: **+2 canetas brancas por R$ 9,90** (começa desmarcada).
 - Avisos "Fulano acabou de garantir o kit N": só compras pagas reais, só o primeiro nome (`/api/drop/recentes`).
 - Edição Fundador e assinatura na capa foram **removidas** (10/12). As colunas antigas ficam no banco sem uso.
-- Estoque inicial: 250 cadernos. Com o CRM ligado, o estoque oficial é o do CRM.
+- Estoque inicial: 300 cadernos. Com o CRM ligado, o estoque oficial é o do CRM.
 - Peso/medidas: cadastrados por kit em `/admin` (tabela `pa_kit_packages`); sem cadastro valem as
   medidas PROVISÓRIAS de `src/lib/package.ts`.
 
