@@ -1,16 +1,25 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useKit } from "@/components/KitProvider";
+import { dropStarted, opensAtMs } from "@/lib/drop";
 
 export function SiteHeader() {
   const { kit } = useKit();
+  // Até a abertura: "SÓ PELA LISTA DE ESPERA"; na hora certa troca sozinho para "PRÉ-VENDA ABERTA".
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (dropStarted()) return setOpen(true);
+    const t = setTimeout(() => setOpen(true), Math.min(opensAtMs() - Date.now(), 2_147_000_000));
+    return () => clearTimeout(t);
+  }, []);
   return (
     <>
       <div className="flex h-[57px] items-center justify-center gap-2.5 border-b border-line text-[9px] uppercase tracking-[2.5px] md:h-[74px] md:gap-6 md:text-xs md:tracking-[4px]">
         <strong className="font-extrabold">DROP 001</strong>
         <span className="h-[21px] w-px bg-white/20" aria-hidden />
-        <span className="text-[#b8b9c5] tracking-[1.7px] md:tracking-[3px]">SÓ PELA LISTA DE ESPERA →</span>
+        <span className="text-[#b8b9c5] tracking-[1.7px] md:tracking-[3px]">{open ? "PRÉ-VENDA ABERTA" : "SÓ PELA LISTA DE ESPERA →"}</span>
       </div>
       <nav className="sticky top-0 z-40 border-b border-transparent bg-navy/85 backdrop-blur-md">
         <div className="mx-auto flex h-[74px] max-w-[1180px] items-center justify-between px-[17px] md:h-[85px] md:px-[26px]">
