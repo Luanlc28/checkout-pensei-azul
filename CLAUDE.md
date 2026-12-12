@@ -7,8 +7,7 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 
 - **Next.js 15 (App Router) + React 19 + Tailwind 4 + TypeScript**, hospedado na **Vercel**
   (time `lc28`, projeto `checkout-pensei-azul`). Cada push na `main` publica sozinho.
-  Endereço atual: https://checkout-pensei-azul.vercel.app (domínio próprio ainda não definido;
-  sugestão `loja.penseiazul.com.br`). A lista de espera/CRM fica em outro domínio (decisão do dono).
+  Domínio oficial: https://www.penseiazul.com.br (penseiazul.com.br e *.vercel.app redirecionam pra ele). A lista de espera/CRM fica em outro domínio (decisão do dono).
 - **Supabase** (org "Luanlc28's Org"):
   - `penseiazul-loja` (ref `alkfcbiehanttlcuolxe`, **São Paulo**) — banco da loja. Destino oficial.
   - "Luanlc28's Project" (ref `eiczybigaqyilmhdyley`, EUA) — tem outros sistemas do dono e uma

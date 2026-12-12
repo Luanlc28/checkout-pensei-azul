@@ -2,15 +2,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { EARLY_COOKIE, earlyAccessToken } from "@/lib/earlyAccess";
 
 /**
- * 1) Em produção, quem entra por um endereço de deploy da Vercel (…-lc28.vercel.app) é levado ao
- *    domínio oficial — o Apple Pay só funciona nos domínios cadastrados na Stripe.
+ * 1) Em produção, quem entra por um endereço da Vercel (…vercel.app) é levado ao domínio oficial
+ *    (www.penseiazul.com.br) — o Apple Pay só funciona nos domínios cadastrados na Stripe.
  * 2) Protege o painel /admin com usuário e senha (ADMIN_USER / ADMIN_PASSWORD). Quem entra ganha o
  *    cookie de acesso antecipado: consegue comprar antes da abertura do drop (testes).
  */
 export async function middleware(req: NextRequest) {
-  const official = process.env.VERCEL_PROJECT_PRODUCTION_URL; // ex.: checkout-pensei-azul.vercel.app
+  const official = "www.penseiazul.com.br";
   const host = req.headers.get("host");
-  if (process.env.VERCEL_ENV === "production" && official && host && host !== official) {
+  if (process.env.VERCEL_ENV === "production" && host && host.endsWith(".vercel.app")) {
     const url = req.nextUrl.clone();
     url.protocol = "https";
     url.host = official;
