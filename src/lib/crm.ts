@@ -12,7 +12,7 @@ import { db, ORDERS, type Order } from "@/lib/supabase";
  * e os pedidos pagos ficam guardados em pa_orders para enviar ao CRM depois.
  * Para religar: troque para false, corrija CRM_SYNC_SECRET/CHECKOUT_SYNC_SECRET e reenvie os pedidos pelo /admin.
  */
-const CRM_PAUSED = true;
+const CRM_PAUSED = false;
 export const crmEnabled = () => !CRM_PAUSED && !!process.env.CRM_SYNC_URL && !!process.env.CRM_SYNC_SECRET;
 
 export class CrmError extends Error {
@@ -111,7 +111,7 @@ export async function syncOrderToCrm(orderId: string): Promise<void> {
         subtotal: order.subtotal_cents / 100,
         shipping: order.shipping_cents / 100,
         discount: 0,
-        kit: order.kit ?? 1,
+        kit: Math.min(order.kit ?? 1, 3), // CRM só conhece kits 1-3; cadernos avulsos entram em notebooks
         notebooks: order.items.filter((i) => i.productId === "caderno-001").reduce((s, i) => s + i.quantity, 0),
         pens: order.items.filter((i) => i.productId.startsWith("caneta-")).reduce((s, i) => s + i.quantity, 0),
         payment_method: order.payment_method,
