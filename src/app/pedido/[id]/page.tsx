@@ -7,6 +7,9 @@ import { parseKit } from "@/lib/kits";
 import { PurchasePixel } from "@/components/PurchasePixel";
 
 export const dynamic = "force-dynamic";
+
+/** Grupo de WhatsApp dos compradores (pós-venda). */
+const COMMUNITY_URL = "https://chat.whatsapp.com/DNCtVVarkRU1d90Tdu39LJ";
 export const metadata = { title: "Seu pedido | Pensei Azul", robots: { index: false } };
 
 const statusText: Record<Order["status"], string> = {
@@ -38,6 +41,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <h1 className="mt-1 text-xl font-bold">{statusText[order.status]}</h1>
         {order.tracking_code && <p className="mt-2 text-sm">Código de rastreio: <strong>{order.tracking_code}</strong></p>}
       </div>
+
+      {order.status === "paid" && (
+        <div className="rounded-[15px] border border-[#0738fa]/60 bg-[#021EE4] p-5 text-white">
+          <p className="font-[Caveat,cursive] text-[28px] font-semibold leading-none">Obrigado por pensar azul com a gente. 💙</p>
+          <p className="mt-3 text-sm leading-relaxed text-white/90">
+            Você faz parte da primeira edição. Entre na comunidade dos compradores: é lá que mostramos os bastidores,
+            avisamos quando seu caderno sair e você fica sabendo do próximo drop antes de todo mundo.
+          </p>
+          <a
+            href={COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 block w-full rounded-[10px] bg-white px-4 py-3.5 text-center text-sm font-extrabold tracking-[1.5px] text-[#021EE4] transition hover:brightness-95"
+          >
+            ENTRAR NA COMUNIDADE NO WHATSAPP
+          </a>
+        </div>
+      )}
 
       {(order.status === "pending_payment" || order.status === "awaiting_payment") && (
         <>
