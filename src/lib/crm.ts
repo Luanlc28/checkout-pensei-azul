@@ -37,6 +37,18 @@ async function crmCall<T>(payload: unknown): Promise<T> {
   return JSON.parse(text) as T;
 }
 
+/** Teste da conexão (página /admin/crm): chama o CRM mesmo com a integração pausada. Nunca lança erro. */
+export async function crmCheck(): Promise<{ ok: boolean; stock?: number | null; waitlist?: number | null; error?: string }> {
+  if (!process.env.CRM_SYNC_URL || !process.env.CRM_SYNC_SECRET) return { ok: false, error: "CRM_SYNC_URL ou CRM_SYNC_SECRET não configurados na Vercel" };
+  try {
+    const s = await crmCall<{ available: number | null }>({ type: "stock.get" });
+    const w = await crmCall<{ count: number | null }>({ type: "waitlist.count" });
+    return { ok: true, stock: s.available, waitlist: w.count };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 /** Cadernos disponíveis segundo o CRM (null = item sem cadastro). */
 export async function crmAvailableNotebooks(): Promise<number | null> {
   const r = await crmCall<{ available: number | null }>({ type: "stock.get" });
