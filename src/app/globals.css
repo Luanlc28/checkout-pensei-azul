@@ -210,14 +210,14 @@ html[data-vip="seen"] .vip-intro {
   animation: vip-in 700ms var(--ease-out) 80ms both;
 }
 .vip-stage {
-  margin: 26px 0 22px;
+  margin: 26px 0 44px;
   perspective: 1600px;
   animation: vip-in 800ms var(--ease-out) 160ms both;
 }
 .vip-book {
   position: relative;
   width: min(66vw, 280px);
-  aspect-ratio: 1050 / 1474;
+  aspect-ratio: 1379 / 2106;
   transform-style: preserve-3d;
   filter: drop-shadow(0 34px 44px #000c);
   transition: transform 600ms var(--ease-in-out);

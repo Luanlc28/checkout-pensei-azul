@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useKit } from "@/components/KitProvider";
 
 const KEY = "pa_vip";
 type Phase = "closed" | "opening" | "open" | "leaving" | "done";
@@ -22,7 +21,6 @@ const LINES: { text: string; className: string }[] = [
  * Por dentro, uma caneta escreve a mensagem de boas-vindas. Aparece uma vez por sessão.
  */
 export function VipIntro() {
-  const { kit } = useKit();
   const [phase, setPhase] = useState<Phase>("closed");
   const cover = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -199,9 +197,6 @@ export function VipIntro() {
                   </span>
                 ))}
               </div>
-              <p className="vip-page-kit">
-                {kit.notebooks} {kit.notebooks === 1 ? "caderno" : "cadernos"} + {kit.pens} {kit.pens === 1 ? "caneta" : "canetas"}
-              </p>
               {/* Caneta: a ponta fica no canto inferior esquerdo do desenho */}
               <div ref={pen} className="vip-pen" aria-hidden>
                 <svg viewBox="0 0 24 120" className="vip-pen-svg">
@@ -230,7 +225,7 @@ export function VipIntro() {
               onPointerCancel={onPointerUp}
             >
               <div className="vip-cover-front">
-                <Image src="/img/caderno-espiral-capa.jpg" alt="Capa do caderno PenseiAzul" fill sizes="300px" priority draggable={false} />
+                <Image src="/img/caderno-espiral-capa-v2.jpg" alt="Capa do caderno PenseiAzul" fill sizes="300px" priority draggable={false} />
                 <span className="vip-shine" aria-hidden />
               </div>
               <div className="vip-cover-back" aria-hidden>
