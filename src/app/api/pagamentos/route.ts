@@ -22,6 +22,16 @@ function metaMetadata(req: Request): Record<string, string> {
   return out;
 }
 
+/** UTMs do pedido no metadata do PaymentIntent, lidas pela Utmify para atribuir a venda à campanha. */
+function utmMetadata(order: Order): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const) {
+    const v = order[k];
+    if (v) out[`metadata[${k}]`] = v.slice(0, 200);
+  }
+  return out;
+}
+
 const bodySchema = z.object({ orderId: z.uuid() });
 
 /**
@@ -78,6 +88,7 @@ export async function POST(req: Request) {
         receipt_email: order.customer_email,
         "metadata[order_id]": order.id,
         ...metaMetadata(req),
+        ...utmMetadata(order),
         "payment_method_options[pix][expires_after_seconds]": String(PIX_EXPIRES_SECONDS),
         statement_descriptor_suffix: (process.env.STRIPE_STATEMENT_SUFFIX || "PENSEIAZUL").slice(0, 22),
       },
