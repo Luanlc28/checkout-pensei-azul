@@ -78,6 +78,12 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 - Nunca colocar chaves no código nem pedir no chat: tudo em variáveis da Vercel (ver `.env.example`).
 - O dono tem preferido envio direto na `main`.
 
+## Feito em 11/12 (véspera da abertura)
+
+- Stripe em produção (conta "Pensei Azul"): webhook live em `https://www.penseiazul.com.br/api/webhooks/stripe`
+  (payment_intent.succeeded/payment_failed/canceled, charge.refunded); domínio www.penseiazul.com.br ativo para Apple/Google Pay.
+- Domínio oficial www.penseiazul.com.br; CRM ligado e estoque 300 nos dois lados.
+
 ## Pendências (em 30/11/2026)
 
 1. **Stripe**: hoje com chaves de TESTE. Para vender: chaves live (`pk_live_`/`sk_live_`), webhook live
