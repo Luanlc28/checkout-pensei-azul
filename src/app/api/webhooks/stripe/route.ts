@@ -4,6 +4,7 @@ import { createLabelForOrder } from "@/lib/labels";
 import { takeStockForOrder } from "@/lib/stock";
 import { crmReleaseStock, syncOrderToCrm } from "@/lib/crm";
 import { db, ORDERS, type Order } from "@/lib/supabase";
+import { sendCapiPurchase } from "@/lib/metaCapi";
 
 /**
  * Webhook da Stripe. No painel: Desenvolvedores > Webhooks > endpoint
@@ -72,6 +73,8 @@ export async function POST(req: Request) {
   after(async () => {
     if (releaseReservation) await crmReleaseStock(order.id);
     if (shouldUpdate) await syncOrderToCrm(order.id);
+    // Purchase no Meta só na primeira vez que o pedido vira pago.
+    if (newStatus === "paid" && order.status !== "paid") await sendCapiPurchase(order, pi.metadata ?? {});
     if (newStatus === "paid") {
       await takeStockForOrder(order);
       await createLabelForOrder(order.id);

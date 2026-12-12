@@ -13,6 +13,7 @@ import { formatBRL, isValidCpf, onlyDigits } from "@/lib/format";
 import { KITS, getKit, notebooksLabel, pensLabel, type KitId } from "@/lib/kits";
 import { readUtm } from "@/lib/utm";
 import { EXTRA_PENS } from "@/lib/drop";
+import { fbqTrack } from "@/lib/metaPixel";
 
 const PaymentStep = dynamic(() => import("@/components/PaymentStep"), {
   ssr: false,
@@ -181,6 +182,7 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
       if (data.soldOut) return router.refresh();
       if (!res.ok) return setSubmitError(data.error ?? "Não foi possível criar o pedido.");
       setOrder(data);
+      fbqTrack("InitiateCheckout", { value: data.totalCents / 100, currency: "BRL", num_items: kit.notebooks, content_type: "product" }, `ic-${data.orderId}`);
       requestAnimationFrame(() => paymentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch {
       setSubmitError("Sem conexão. Tente de novo.");

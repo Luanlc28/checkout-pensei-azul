@@ -9,6 +9,19 @@ import { availableNotebooks } from "@/lib/stock";
 /** Validade do QR code Pix: 30 minutos. */
 const PIX_EXPIRES_SECONDS = 30 * 60;
 
+/** Dados do navegador para a API de Conversões do Meta (lidos no webhook). */
+function metaMetadata(req: Request): Record<string, string> {
+  const cookies = Object.fromEntries((req.headers.get("cookie") ?? "").split(/;\s*/).map((c) => { const i = c.indexOf("="); return [c.slice(0, i), c.slice(i + 1)]; }));
+  const out: Record<string, string> = {};
+  if (cookies._fbp) out["metadata[fbp]"] = cookies._fbp.slice(0, 200);
+  if (cookies._fbc) out["metadata[fbc]"] = cookies._fbc.slice(0, 200);
+  const ua = req.headers.get("user-agent");
+  if (ua) out["metadata[ua]"] = ua.slice(0, 480);
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (ip) out["metadata[ip]"] = ip.slice(0, 60);
+  return out;
+}
+
 const bodySchema = z.object({ orderId: z.uuid() });
 
 /**
@@ -64,6 +77,7 @@ export async function POST(req: Request) {
         description: `Pedido Pensei Azul ${order.id.slice(0, 8)}`,
         receipt_email: order.customer_email,
         "metadata[order_id]": order.id,
+        ...metaMetadata(req),
         "payment_method_options[pix][expires_after_seconds]": String(PIX_EXPIRES_SECONDS),
         statement_descriptor_suffix: (process.env.STRIPE_STATEMENT_SUFFIX || "PENSEIAZUL").slice(0, 22),
       },

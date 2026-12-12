@@ -4,6 +4,7 @@ import { formatBRL } from "@/lib/format";
 import { KitProvider } from "@/components/KitProvider";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { parseKit } from "@/lib/kits";
+import { PurchasePixel } from "@/components/PurchasePixel";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Seu pedido | Pensei Azul", robots: { index: false } };
@@ -30,6 +31,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   return (
     <KitProvider initialKit={parseKit(order.kit)}>
     <SiteHeader />
+    {order.status === "paid" && <PurchasePixel orderId={order.id} totalCents={order.total_cents} notebooks={order.kit ?? 1} />}
     <main className="mx-auto max-w-xl space-y-5 px-[17px] py-10">
       <div className="rounded-[15px] border border-white/12 bg-panel p-5">
         <p className="text-[10px] tracking-[3px] text-[#bdc8f5]">Pedido {order.id.slice(0, 8).toUpperCase()}</p>
