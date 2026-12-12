@@ -4,6 +4,7 @@ import { stripeApi, type StripePaymentIntent } from "@/lib/stripe";
 import { db, ORDERS, type Order } from "@/lib/supabase";
 import { crmEnabled, crmReserveStock } from "@/lib/crm";
 import { SKU } from "@/lib/kits";
+import { availableNotebooks } from "@/lib/stock";
 
 /** Validade do QR code Pix: 30 minutos. */
 const PIX_EXPIRES_SECONDS = 30 * 60;
@@ -26,8 +27,14 @@ export async function POST(req: Request) {
   }
 
   // Reserva o estoque no CRM antes de qualquer cobrança. 409 = esgotado: não inicia o pagamento.
-  if (crmEnabled()) {
-    const notebooks = order.items.filter((i) => i.productId === SKU).reduce((s, i) => s + i.quantity, 0);
+  const notebooks = order.items.filter((i) => i.productId === SKU).reduce((s, i) => s + i.quantity, 0);
+  if (!crmEnabled()) {
+    // Sem CRM: confere o estoque local de novo antes de cobrar (pode ter acabado desde que o pedido foi criado).
+    const stock = await availableNotebooks();
+    if (stock !== null && stock < notebooks) {
+      return NextResponse.json({ error: "Esgotado", soldOut: true }, { status: 409 });
+    }
+  } else {
     try {
       if (!(await crmReserveStock(order.id, notebooks))) {
         return NextResponse.json({ error: "Esgotado", soldOut: true }, { status: 409 });
