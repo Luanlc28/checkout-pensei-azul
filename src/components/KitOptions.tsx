@@ -37,7 +37,6 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
     <div role="radiogroup" aria-label={label} className={`grid ${compact ? "gap-2.5" : "gap-[11px]"}`} onKeyDown={onKeyDown}>
       {KITS.map((k) => {
         const active = k.id === card;
-        const n = active && k.id === 3 ? selected : k.notebooks;
         const soldOut = !available(k.notebooks);
         return (
           <button
@@ -67,10 +66,10 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
                   </span>
                 )}
                 <span className="block text-xs font-bold md:text-sm">
-                  {n} {n > 1 ? "CADERNOS" : "CADERNO"} + {n} {n > 1 ? "CANETAS" : "CANETA"}
+                  {k.notebooks} {k.notebooks > 1 ? "CADERNOS" : "CADERNO"} + {k.pens} {k.pens > 1 ? "CANETAS" : "CANETA"}
                 </span>
                 <span className="mt-1.5 block text-[10px] text-[#b4b9ce] md:text-[11px]">
-                  {soldOut ? "Esgotado" : `${n} ${n > 1 ? "canetas brancas" : "caneta branca"} no kit`}
+                  {soldOut ? "Esgotado" : `${k.pens} ${k.pens > 1 ? "canetas brancas" : "caneta branca"} no kit`}
                 </span>
               </span>
             </span>
@@ -85,13 +84,13 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
       {card === 3 && (
         <div className="flex items-center justify-between gap-3 rounded-[13px] border border-[#2c559b] bg-[#0b2141] px-3.5 py-3">
           <span>
-            <strong className="block text-xs md:text-[13px]">QUER LEVAR MAIS?</strong>
-            <span className="mt-1 block text-[10px] text-[#b9c4e1] md:text-[11px]">Mesmo preço por caderno · até {MAX_NOTEBOOKS} por pedido</span>
+            <strong className="block text-xs md:text-[13px]">+ CADERNOS AVULSOS</strong>
+            <span className="mt-1 block text-[10px] text-[#b9c4e1] md:text-[11px]">Só o caderno, mesmo preço · até {MAX_NOTEBOOKS} no total</span>
           </span>
           <span className="flex items-center gap-2.5">
             <button
               type="button"
-              aria-label="Um caderno a menos"
+              aria-label="Um caderno avulso a menos"
               disabled={selected <= 3}
               onClick={(e) => onSelect(selected - 1, e.currentTarget)}
               className={stepBtn}
@@ -99,11 +98,11 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
               −
             </button>
             <strong className="w-6 text-center font-display text-lg" aria-live="polite">
-              {selected}
+              {selected - 3}
             </strong>
             <button
               type="button"
-              aria-label="Um caderno a mais"
+              aria-label="Um caderno avulso a mais"
               disabled={!canAdd}
               onClick={(e) => onSelect(selected + 1, e.currentTarget)}
               className={stepBtn}

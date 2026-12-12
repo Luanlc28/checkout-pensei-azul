@@ -2,7 +2,8 @@
 export const SKU = "caderno-001";
 export const PRODUCT_NAME = "Caderno PenseiAzul Edição 001";
 
-/** Quantidade de cadernos do pedido: 1, 2 e 3 são os kits; de 4 a MAX_NOTEBOOKS vale o preço do kit 3. */
+/** Quantidade de cadernos do pedido: 1, 2 e 3 são os kits; de 4 a MAX_NOTEBOOKS é o kit 3 + cadernos extras
+ *  (só caderno, sem caneta), ao preço do kit 3. */
 export type KitId = number;
 export const MAX_NOTEBOOKS = 10;
 
@@ -26,7 +27,7 @@ export function getKit(id: KitId): Kit {
   if (kit) return kit;
   const n = Math.min(Math.max(Math.trunc(id) || 1, 4), MAX_NOTEBOOKS);
   const unitCents = KITS[2].unitCents;
-  return { id: n, notebooks: n, pens: n, unitCents, totalCents: unitCents * n };
+  return { id: n, notebooks: n, pens: KITS[2].pens, unitCents, totalCents: unitCents * n };
 }
 
 export function parseKit(value: unknown): KitId {
