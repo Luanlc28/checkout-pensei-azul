@@ -5,7 +5,7 @@ import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { parseKit } from "@/lib/kits";
 import { availableNotebooks } from "@/lib/stock";
 import Link from "next/link";
-import { DropCountdown, PurchaseToasts, SoldOut, StockBar } from "@/components/Drop";
+import { DropCountdown, PurchaseToasts, SoldOut } from "@/components/Drop";
 import { dropState } from "@/lib/dropAccess";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +46,6 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       <SiteHeader />
       <PurchaseToasts />
       <div className="mx-auto max-w-[1180px] px-[17px] pt-3 md:px-[26px]">
-        <StockBar stock={stock} total={drop.total} waitlist={drop.waitlist} />
       </div>
       <CheckoutClient publicKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""} stock={stock} />
       <SiteFooter />

@@ -4,7 +4,7 @@ import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { VipIntro } from "@/components/VipIntro";
 import { parseKit } from "@/lib/kits";
 import { availableNotebooks } from "@/lib/stock";
-import { DropCountdown, PurchaseToasts, SoldOut, StockBar } from "@/components/Drop";
+import { DropCountdown, PurchaseToasts, SoldOut } from "@/components/Drop";
 import { dropState } from "@/lib/dropAccess";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <VipIntro />
       <SiteHeader />
       <div className="mx-auto max-w-[1180px] px-[17px] pt-3 md:px-[26px]">
-        {drop.open ? <StockBar stock={stock} total={drop.total} waitlist={drop.waitlist} /> : <DropCountdown opensAt={drop.opensAt} compact waitlist={drop.waitlist} total={drop.total} />}
+        {drop.open ? null : <DropCountdown opensAt={drop.opensAt} compact waitlist={drop.waitlist} total={drop.total} />}
       </div>
       {drop.open && <PurchaseToasts />}
       <Landing stock={stock} />
