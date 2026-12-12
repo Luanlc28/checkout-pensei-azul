@@ -75,7 +75,7 @@ export async function AdminSettings() {
         <div className="grid gap-3">
           {KITS.map((k) => {
             const p = saved[k.id];
-            const shown = p ?? PROVISIONAL_PACKAGES[k.id];
+            const shown = p ?? PROVISIONAL_PACKAGES[k.id as 1 | 2 | 3];
             return (
               <form key={k.id} action={savePackage} className="grid grid-cols-2 items-end gap-2 rounded-[10px] border border-line p-3 sm:grid-cols-[140px_repeat(4,1fr)_auto]">
                 <input type="hidden" name="kit" value={k.id} />

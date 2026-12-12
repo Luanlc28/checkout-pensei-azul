@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getKit, parseKit } from "@/lib/kits";
+import { getKit, MAX_NOTEBOOKS, parseKit } from "@/lib/kits";
 import { packageForKit } from "@/lib/package";
 import { cepSchema } from "@/lib/schemas";
 import { quoteShipping } from "@/lib/melhorEnvio";
 
-const bodySchema = z.object({ cep: cepSchema, kit: z.union([z.literal(1), z.literal(2), z.literal(3)]) });
+const bodySchema = z.object({ cep: cepSchema, kit: z.number().int().min(1).max(MAX_NOTEBOOKS) });
 
 /** Cota o frete no Melhor Envio. O token fica só no servidor. */
 export async function POST(req: Request) {

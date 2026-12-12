@@ -10,7 +10,7 @@ import { useKit } from "@/components/KitProvider";
 import { useToast } from "@/components/Toast";
 import { flyToCart } from "@/lib/flyToCart";
 import { formatBRL, isValidCpf, onlyDigits } from "@/lib/format";
-import { KITS, notebooksLabel, pensLabel, type KitId } from "@/lib/kits";
+import { KITS, getKit, notebooksLabel, pensLabel, type KitId } from "@/lib/kits";
 import { readUtm } from "@/lib/utm";
 import { EXTRA_PENS } from "@/lib/drop";
 
@@ -83,14 +83,14 @@ export function CheckoutClient({ publicKey, stock }: { publicKey: string; stock:
 
   function changeKit(id: KitId, origin: HTMLElement) {
     if (id === kit.id) return;
-    const added = KITS.find((x) => x.id === id)!.notebooks - kit.notebooks;
+    const added = getKit(id).notebooks - kit.notebooks;
     setKit(id);
     if (added > 0) flyToCart(origin, added);
     // Peso e caixa mudam com o kit: a cotação anterior não vale mais.
     setQuote({ status: "idle", options: [] });
     setServiceId(null);
     setOrder(null);
-    const k = KITS.find((x) => x.id === id)!;
+    const k = getKit(id);
     toast.show(added > 0 ? `+${added} ${added === 1 ? "caderno" : "cadernos"} no carrinho · ${notebooksLabel(k.notebooks)} no total` : `Kit atualizado: ${notebooksLabel(k.notebooks)} no carrinho`);
   }
 

@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { getKit, type Kit, type KitId } from "@/lib/kits";
+import { getKit, MAX_NOTEBOOKS, type Kit, type KitId } from "@/lib/kits";
 import { captureUtm } from "@/lib/utm";
 
 type KitContextValue = { kit: Kit; setKit: (id: KitId) => void };
@@ -27,7 +27,7 @@ export function KitProvider({ initialKit, children }: { initialKit: KitId; child
     if (new URLSearchParams(window.location.search).has("kit")) return;
     try {
       const saved = Number(localStorage.getItem(STORAGE_KEY));
-      if (saved === 2 || saved === 3) setKitId(saved);
+      if (Number.isInteger(saved) && saved >= 2 && saved <= MAX_NOTEBOOKS) setKitId(saved);
     } catch {}
   }, []);
 

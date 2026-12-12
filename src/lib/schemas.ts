@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_NOTEBOOKS } from "@/lib/kits";
 import { isValidCpf, onlyDigits } from "@/lib/format";
 
 export const cepSchema = z.string().transform(onlyDigits).pipe(z.string().length(8, "CEP inválido"));
@@ -8,7 +9,7 @@ const utm = z.string().trim().max(100).optional();
 export const createOrderSchema = z.object({
   utm: z.object({ source: utm, medium: utm, campaign: utm, content: utm }).optional(),
   extraPens: z.boolean().optional(),
-  kit: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  kit: z.number().int().min(1).max(MAX_NOTEBOOKS),
   serviceId: z.number().int().positive(),
   customer: z.object({
     name: z.string().trim().min(3).max(120),

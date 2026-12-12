@@ -1,5 +1,5 @@
 "use client";
-import { KITS, type KitId } from "@/lib/kits";
+import { KITS, MAX_NOTEBOOKS, type KitId } from "@/lib/kits";
 import { formatBRL } from "@/lib/format";
 
 type Props = {
@@ -20,7 +20,7 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
     e.preventDefault();
     const dir = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
     const ids = KITS.filter((k) => available(k.notebooks)).map((k) => k.id);
-    const next = ids[(ids.indexOf(selected) + dir + ids.length) % ids.length];
+    const next = ids[(ids.indexOf(Math.min(selected, 3)) + dir + ids.length) % ids.length];
     const el = e.currentTarget.querySelector<HTMLElement>(`[data-kit="${next}"]`);
     if (el && next) {
       el.focus();
@@ -28,10 +28,16 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
     }
   }
 
+  const card = Math.min(selected, 3);
+  const canAdd = selected < MAX_NOTEBOOKS && available(selected + 1);
+  const stepBtn = "pressable grid h-9 w-9 place-items-center rounded-full border border-white/25 text-lg font-bold disabled:cursor-not-allowed disabled:opacity-35";
+
   return (
+    <div className={`grid ${compact ? "gap-2.5" : "gap-[11px]"}`}>
     <div role="radiogroup" aria-label={label} className={`grid ${compact ? "gap-2.5" : "gap-[11px]"}`} onKeyDown={onKeyDown}>
       {KITS.map((k) => {
-        const active = k.id === selected;
+        const active = k.id === card;
+        const n = active && k.id === 3 ? selected : k.notebooks;
         const soldOut = !available(k.notebooks);
         return (
           <button
@@ -61,10 +67,10 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
                   </span>
                 )}
                 <span className="block text-xs font-bold md:text-sm">
-                  {k.notebooks} {k.notebooks > 1 ? "CADERNOS" : "CADERNO"} + {k.pens} {k.pens > 1 ? "CANETAS" : "CANETA"}
+                  {n} {n > 1 ? "CADERNOS" : "CADERNO"} + {n} {n > 1 ? "CANETAS" : "CANETA"}
                 </span>
                 <span className="mt-1.5 block text-[10px] text-[#b4b9ce] md:text-[11px]">
-                  {soldOut ? "Esgotado" : `${k.pens} ${k.pens > 1 ? "canetas brancas" : "caneta branca"} no kit`}
+                  {soldOut ? "Esgotado" : `${n} ${n > 1 ? "canetas brancas" : "caneta branca"} no kit`}
                 </span>
               </span>
             </span>
@@ -75,6 +81,38 @@ export function KitOptions({ selected, onSelect, stock, label, compact }: Props)
           </button>
         );
       })}
+    </div>
+      {card === 3 && (
+        <div className="flex items-center justify-between gap-3 rounded-[13px] border border-[#2c559b] bg-[#0b2141] px-3.5 py-3">
+          <span>
+            <strong className="block text-xs md:text-[13px]">QUER LEVAR MAIS?</strong>
+            <span className="mt-1 block text-[10px] text-[#b9c4e1] md:text-[11px]">Mesmo preço por caderno · até {MAX_NOTEBOOKS} por pedido</span>
+          </span>
+          <span className="flex items-center gap-2.5">
+            <button
+              type="button"
+              aria-label="Um caderno a menos"
+              disabled={selected <= 3}
+              onClick={(e) => onSelect(selected - 1, e.currentTarget)}
+              className={stepBtn}
+            >
+              −
+            </button>
+            <strong className="w-6 text-center font-display text-lg" aria-live="polite">
+              {selected}
+            </strong>
+            <button
+              type="button"
+              aria-label="Um caderno a mais"
+              disabled={!canAdd}
+              onClick={(e) => onSelect(selected + 1, e.currentTarget)}
+              className={stepBtn}
+            >
+              +
+            </button>
+          </span>
+        </div>
+      )}
     </div>
   );
 }
