@@ -15,7 +15,7 @@ export const metadata = { title: "Seu pedido | Pensei Azul", robots: { index: fa
 const statusText: Record<Order["status"], string> = {
   awaiting_payment: "Aguardando pagamento",
   pending_payment: "Pagamento em processamento",
-  paid: "Pagamento aprovado! Seu caderno azul já está sendo preparado.",
+  paid: "Pagamento aprovado! Seu PenseiAzul está garantido.",
   cancelled: "Pagamento não aprovado",
   refunded: "Pagamento estornado",
 };
@@ -44,11 +44,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
       {order.status === "paid" && (
         <div className="rounded-[15px] border border-[#0738fa]/60 bg-[#021EE4] p-5 text-white">
-          <p className="font-[Caveat,cursive] text-[28px] font-semibold leading-none">Obrigado por pensar azul com a gente. 💙</p>
+          <p className="font-[Caveat,cursive] text-[28px] font-semibold leading-none">Obrigado por garantir o seu PenseiAzul na pré-venda. 💙</p>
           <p className="mt-3 text-sm leading-relaxed text-white/90">
-            Você faz parte da primeira edição. Entre na comunidade dos compradores: é lá que mostramos os bastidores,
-            avisamos quando seu caderno sair e você fica sabendo do próximo drop antes de todo mundo.
+            No lançamento, em 11/01, você recebe o rastreio do seu pedido por WhatsApp e e-mail. A entrega leva até 5 dias a
+            partir daí. Até lá, é só esperar que a gente te avisa.
           </p>
+          <p className="mt-3 text-sm leading-relaxed text-white/90">Enquanto isso, acompanha os bastidores na nossa comunidade:</p>
           <a
             href={COMMUNITY_URL}
             target="_blank"
@@ -57,6 +58,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           >
             ENTRAR NA COMUNIDADE NO WHATSAPP
           </a>
+          <p className="mt-4 text-sm leading-relaxed text-white/90">Bem-vindo à PenseiAzul. Caderno nunca precisou ser branco.</p>
         </div>
       )}
 
