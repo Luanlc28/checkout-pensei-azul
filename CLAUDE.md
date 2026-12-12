@@ -54,9 +54,8 @@ Página de venda + checkout do **Caderno PenseiAzul Edição 001** (Drop 001). E
 
 ## Integração com o CRM (Lovable)
 
-- **PAUSADA** (`CRM_PAUSED = true` em `src/lib/crm.ts`) até confirmar a senha `CRM_SYNC_SECRET` = `CHECKOUT_SYNC_SECRET`
-  (em 10/12 dava 401). Testar em `/admin/crm`. Enquanto pausada: estoque local em `pa_inventory` (300).
-  Estoque do CRM acertado para 300 em 11/12. O CRM só aceita `kit` 1-3: pedido com cadernos avulsos vai como kit 3 + `notebooks` com o total.
+- **LIGADA em 11/12** (`CRM_PAUSED = false` em `src/lib/crm.ts`), senha confirmada em `/admin/crm`. O estoque oficial é o
+  do CRM (300 no lote, acertado em 11/12); reserva antes do pagamento e baixa no pedido pago ficam no CRM. O CRM só aceita `kit` 1-3: pedido com cadernos avulsos vai como kit 3 + `notebooks` com o total.
 
 - Checkout → `POST {CRM_SYNC_URL}` (rota `/api/public/checkout-sync` no CRM), corpo JSON assinado:
   `X-Checkout-Timestamp` + `X-Checkout-Signature = hex(HMAC-SHA256(segredo, "${ts}.${corpo}"))`.

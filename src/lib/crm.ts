@@ -12,7 +12,7 @@ import { db, ORDERS, type Order } from "@/lib/supabase";
  * e os pedidos pagos ficam guardados em pa_orders para enviar ao CRM depois.
  * Para religar: troque para false, corrija CRM_SYNC_SECRET/CHECKOUT_SYNC_SECRET e reenvie os pedidos pelo /admin.
  */
-const CRM_PAUSED = true;
+const CRM_PAUSED = false;
 export const crmEnabled = () => !CRM_PAUSED && !!process.env.CRM_SYNC_URL && !!process.env.CRM_SYNC_SECRET;
 
 export class CrmError extends Error {
